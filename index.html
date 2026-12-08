@@ -202,7 +202,15 @@ button.rec{background:#e53935;color:#fff}
 </div>
 
 <script>
-const ARKASHA_PHOTO_SRC = './arkasha.png';
+const CANDIDATE_PHOTOS = [
+  './arkasha.png',
+  './arkasha.PNG',
+  './arkasha.jpg',
+  './arkasha.JPG',
+  './arkasha.jpeg',
+  './Arkasha.png',
+  './Arkasha.jpg'
+];
 
 const state = {
   hunger: 85,
@@ -219,112 +227,108 @@ const bub = document.getElementById('bub');
 const dark = document.getElementById('dark');
 const btnVoice = document.getElementById('btnVoice');
 
-function buildCleanCutout(src) {
-  const rawImg = new Image();
-  rawImg.crossOrigin = 'anonymous';
-  rawImg.onload = () => {
-    const w = rawImg.naturalWidth;
-    const h = rawImg.naturalHeight;
+function processCutout(rawImg) {
+  const w = rawImg.naturalWidth;
+  const h = rawImg.naturalHeight;
 
-    // Кадрируем центр фигуры Аркаши
-    const cropX = Math.floor(w * 0.24);
-    const cropY = Math.floor(h * 0.28);
-    const cropW = Math.floor(w * 0.62);
-    const cropH = Math.floor(h * 0.72);
+  const cropX = Math.floor(w * 0.24);
+  const cropY = Math.floor(h * 0.28);
+  const cropW = Math.floor(w * 0.62);
+  const cropH = Math.floor(h * 0.72);
 
-    const canvas = document.createElement('canvas');
-    canvas.width = cropW;
-    canvas.height = cropH;
-    const ctx = canvas.getContext('2d', { willReadFrequently: true });
-    ctx.drawImage(rawImg, cropX, cropY, cropW, cropH, 0, 0, cropW, cropH);
+  const canvas = document.createElement('canvas');
+  canvas.width = cropW;
+  canvas.height = cropH;
+  const ctx = canvas.getContext('2d', { willReadFrequently: true });
+  ctx.drawImage(rawImg, cropX, cropY, cropW, cropH, 0, 0, cropW, cropH);
 
-    const imgData = ctx.getImageData(0, 0, cropW, cropH);
-    const d = imgData.data;
+  const imgData = ctx.getImageData(0, 0, cropW, cropH);
+  const d = imgData.data;
 
-    // 1. Удаляем светлый/белый фон и светлые края с краёв кадра
-    const visited = new Uint8Array(cropW * cropH);
-    const isBgLike = (idx) => {
-      const r = d[idx], g = d[idx + 1], b = d[idx + 2];
-      const maxC = Math.max(r, g, b);
-      const minC = Math.min(r, g, b);
-      const sat = maxC - minC;
-      return (maxC > 155 && sat < 45) || (r > 185 && g > 185 && b > 185);
-    };
+  const visited = new Uint8Array(cropW * cropH);
+  const isBgLike = (idx) => {
+    const r = d[idx], g = d[idx + 1], b = d[idx + 2];
+    const maxC = Math.max(r, g, b);
+    const minC = Math.min(r, g, b);
+    const sat = maxC - minC;
+    return (maxC > 155 && sat < 45) || (r > 185 && g > 185 && b > 185);
+  };
 
-    const queue = [];
-    for (let x = 0; x < cropW; x++) {
-      queue.push(x);
-      queue.push((cropH - 1) * cropW + x);
+  const queue = [];
+  for (let x = 0; x < cropW; x++) {
+    queue.push(x);
+    queue.push((cropH - 1) * cropW + x);
+  }
+  for (let y = 0; y < cropH; y++) {
+    queue.push(y * cropW);
+    queue.push(y * cropW + (cropW - 1));
+  }
+
+  while (queue.length) {
+    const p = queue.pop();
+    if (visited[p]) continue;
+    visited[p] = 1;
+    const idx = p * 4;
+    if (isBgLike(idx)) {
+      d[idx + 3] = 0;
+      const x = p % cropW;
+      const y = (p - x) / cropW;
+      if (x > 0) queue.push(p - 1);
+      if (x < cropW - 1) queue.push(p + 1);
+      if (y > 0) queue.push(p - cropW);
+      if (y < cropH - 1) queue.push(p + cropW);
     }
-    for (let y = 0; y < cropH; y++) {
-      queue.push(y * cropW);
-      queue.push(y * cropW + (cropW - 1));
-    }
+  }
 
-    while (queue.length) {
-      const p = queue.pop();
-      if (visited[p]) continue;
-      visited[p] = 1;
+  for (let y = 1; y < cropH - 1; y++) {
+    for (let x = 1; x < cropW - 1; x++) {
+      const p = y * cropW + x;
       const idx = p * 4;
-      if (isBgLike(idx)) {
+      if (d[idx + 3] === 0) continue;
+
+      const r = d[idx], g = d[idx + 1], b = d[idx + 2];
+      const nearEmpty =
+        d[idx - 4 + 3] === 0 ||
+        d[idx + 4 + 3] === 0 ||
+        d[idx - cropW * 4 + 3] === 0 ||
+        d[idx + cropW * 4 + 3] === 0;
+
+      if ((nearEmpty && r > 135 && g > 135 && b > 135) || (r > 220 && g > 220 && b > 220)) {
         d[idx + 3] = 0;
-        const x = p % cropW;
-        const y = (p - x) / cropW;
-        if (x > 0) queue.push(p - 1);
-        if (x < cropW - 1) queue.push(p + 1);
-        if (y > 0) queue.push(p - cropW);
-        if (y < cropH - 1) queue.push(p + cropW);
       }
     }
+  }
 
-    // 2. Убираем белые засветы/просветы у рук, одежды и по краям контура
-    for (let y = 1; y < cropH - 1; y++) {
-      for (let x = 1; x < cropW - 1; x++) {
-        const p = y * cropW + x;
-        const idx = p * 4;
-        if (d[idx + 3] === 0) continue;
-
-        const r = d[idx], g = d[idx + 1], b = d[idx + 2];
-        const nearEmpty =
-          d[idx - 4 + 3] === 0 ||
-          d[idx + 4 + 3] === 0 ||
-          d[idx - cropW * 4 + 3] === 0 ||
-          d[idx + cropW * 4 + 3] === 0;
-
-        if ((nearEmpty && r > 135 && g > 135 && b > 135) || (r > 220 && g > 220 && b > 220)) {
-          d[idx + 3] = 0;
-        }
-      }
+  const copyA = new Uint8Array(cropW * cropH);
+  for (let i = 0; i < cropW * cropH; i++) {
+    copyA[i] = d[i * 4 + 3];
+  }
+  for (let y = 1; y < cropH - 1; y++) {
+    for (let x = 1; x < cropW - 1; x++) {
+      const p = y * cropW + x;
+      const idx = p * 4;
+      const sumA =
+        copyA[p] +
+        copyA[p - 1] + copyA[p + 1] +
+        copyA[p - cropW] + copyA[p + cropW];
+      d[idx + 3] = Math.round(sumA / 5);
     }
+  }
 
-    // 3. Сглаживаем ступеньки по контуру волос, рук и худи
-    const copyA = new Uint8Array(cropW * cropH);
-    for (let i = 0; i < cropW * cropH; i++) {
-      copyA[i] = d[i * 4 + 3];
-    }
-    for (let y = 1; y < cropH - 1; y++) {
-      for (let x = 1; x < cropW - 1; x++) {
-        const p = y * cropW + x;
-        const idx = p * 4;
-        const sumA =
-          copyA[p] +
-          copyA[p - 1] + copyA[p + 1] +
-          copyA[p - cropW] + copyA[p + cropW];
-        d[idx + 3] = Math.round(sumA / 5);
-      }
-    }
-
-    ctx.putImageData(imgData, 0, 0);
-    hero.src = canvas.toDataURL('image/png');
-  };
-  rawImg.onerror = () => {
-    hero.style.display = 'none';
-  };
-  rawImg.src = src;
+  ctx.putImageData(imgData, 0, 0);
+  hero.src = canvas.toDataURL('image/png');
 }
-buildCleanCutout(ARKASHA_PHOTO_SRC);
 
-// --- Звуковой движок (Web Audio API) ---
+function loadFirstAvailablePhoto(index = 0) {
+  if (index >= CANDIDATE_PHOTOS.length) return;
+  const img = new Image();
+  img.onload = () => processCutout(img);
+  img.onerror = () => loadFirstAvailablePhoto(index + 1);
+  img.src = CANDIDATE_PHOTOS[index] + '?v=' + Date.now();
+}
+loadFirstAvailablePhoto();
+
+// --- Звуковой движок ---
 let audioCtx = null;
 function getAudio() {
   if (!audioCtx) {
@@ -413,7 +417,6 @@ function playSound(type) {
   }
 }
 
-// --- Речь Аркаши (TTS + анимация) ---
 let bubTimer = null;
 function showBubble(text, ms = 2200) {
   bub.textContent = text;
@@ -484,7 +487,6 @@ function wakeUpIfNeeded() {
   }
 }
 
-// --- Действия ---
 document.getElementById('btnEat').addEventListener('click', () => {
   wakeUpIfNeeded();
   state.hunger = clamp(state.hunger + 18);
@@ -539,7 +541,6 @@ hero.addEventListener('click', () => {
   arkashaSay(replies[Math.floor(Math.random() * replies.length)], { pitch: 1.3, rate: 1.1 });
 });
 
-// --- Голос ---
 const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
 let recognition = null;
 
@@ -603,7 +604,6 @@ btnVoice.addEventListener('click', () => {
   }
 });
 
-// --- Постепенное снижение шкал ---
 setInterval(() => {
   if (state.sleeping) {
     state.energy = clamp(state.energy + 4);
