@@ -69,7 +69,7 @@ h1{
   position:absolute;
   left:50%;
   bottom:-10px;
-  height:375px;
+  height:385px;
   width:auto;
   transform:translateX(-50%);
   transform-origin:50% 100%;
@@ -180,8 +180,6 @@ button.rec{background:#e53935;color:#fff}
     <div class="win"></div>
     <div id="bub"></div>
     <div id="dark">🌙<br>Спит</div>
-
-    <!-- Сюда подставляется вырезанный Аркаша без фона и белых краёв -->
     <img id="hero" alt="Аркаша">
   </div>
 
@@ -204,7 +202,6 @@ button.rec{background:#e53935;color:#fff}
 </div>
 
 <script>
-// Укажи путь к фото Аркаши (например './arkasha.jpg' или вставь data:image/...)
 const ARKASHA_PHOTO_SRC = './arkasha.png';
 
 const state = {
@@ -222,7 +219,6 @@ const bub = document.getElementById('bub');
 const dark = document.getElementById('dark');
 const btnVoice = document.getElementById('btnVoice');
 
-// --- Вырезка фона и зачистка белых артефактов у рук/краёв ---
 function buildCleanCutout(src) {
   const rawImg = new Image();
   rawImg.crossOrigin = 'anonymous';
@@ -230,7 +226,7 @@ function buildCleanCutout(src) {
     const w = rawImg.naturalWidth;
     const h = rawImg.naturalHeight;
 
-    // Кадрируем центр фигуры Аркаши (убираем левый коридор и правый стенд с текстом)
+    // Кадрируем центр фигуры Аркаши
     const cropX = Math.floor(w * 0.24);
     const cropY = Math.floor(h * 0.28);
     const cropW = Math.floor(w * 0.62);
@@ -245,14 +241,13 @@ function buildCleanCutout(src) {
     const imgData = ctx.getImageData(0, 0, cropW, cropH);
     const d = imgData.data;
 
-    // 1. Удаляем светлый/белый фон и светлые края с краёв кадра (flood-fill от границ)
+    // 1. Удаляем светлый/белый фон и светлые края с краёв кадра
     const visited = new Uint8Array(cropW * cropH);
     const isBgLike = (idx) => {
       const r = d[idx], g = d[idx + 1], b = d[idx + 2];
       const maxC = Math.max(r, g, b);
       const minC = Math.min(r, g, b);
       const sat = maxC - minC;
-      // Светлые/серые/белые пиксели фона и двери/потолка/бумаги
       return (maxC > 155 && sat < 45) || (r > 185 && g > 185 && b > 185);
     };
 
@@ -282,7 +277,7 @@ function buildCleanCutout(src) {
       }
     }
 
-    // 2. Убираем белые «фигни» / засветы по краям фигуры и у рук
+    // 2. Убираем белые засветы/просветы у рук, одежды и по краям контура
     for (let y = 1; y < cropH - 1; y++) {
       for (let x = 1; x < cropW - 1; x++) {
         const p = y * cropW + x;
@@ -296,10 +291,26 @@ function buildCleanCutout(src) {
           d[idx - cropW * 4 + 3] === 0 ||
           d[idx + cropW * 4 + 3] === 0;
 
-        // Светлые края у прозрачности или яркие белые пятна на тёмной одежде
-        if ((nearEmpty && r > 140 && g > 140 && b > 140) || (r > 225 && g > 225 && b > 225)) {
+        if ((nearEmpty && r > 135 && g > 135 && b > 135) || (r > 220 && g > 220 && b > 220)) {
           d[idx + 3] = 0;
         }
+      }
+    }
+
+    // 3. Сглаживаем ступеньки по контуру волос, рук и худи
+    const copyA = new Uint8Array(cropW * cropH);
+    for (let i = 0; i < cropW * cropH; i++) {
+      copyA[i] = d[i * 4 + 3];
+    }
+    for (let y = 1; y < cropH - 1; y++) {
+      for (let x = 1; x < cropW - 1; x++) {
+        const p = y * cropW + x;
+        const idx = p * 4;
+        const sumA =
+          copyA[p] +
+          copyA[p - 1] + copyA[p + 1] +
+          copyA[p - cropW] + copyA[p + cropW];
+        d[idx + 3] = Math.round(sumA / 5);
       }
     }
 
@@ -307,7 +318,6 @@ function buildCleanCutout(src) {
     hero.src = canvas.toDataURL('image/png');
   };
   rawImg.onerror = () => {
-    // Если файл рядом не найден, оставляем пустой источник без ломаной иконки
     hero.style.display = 'none';
   };
   rawImg.src = src;
