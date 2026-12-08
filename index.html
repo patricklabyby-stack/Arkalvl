@@ -215,14 +215,13 @@ button.rec{background:#e53935;color:#fff}
 </div>
 
 <script>
-// Имена файлов, которые игра автоматически проверит в папке с index.html
 const PHOTO_FILES = [
+  './EE4C2505-E7A5-4064-9391-45D46475FCC5.png',
   './arkasha.png',
   './arkasha.PNG',
   './arkasha.jpg',
   './arkasha.jpeg',
-  './Arkasha.png',
-  './EE4C2505-E7A5-4064-9391-45D46475FCC5.png'
+  './Arkasha.png'
 ];
 
 const state = {
@@ -240,12 +239,10 @@ const bub = document.getElementById('bub');
 const dark = document.getElementById('dark');
 const btnVoice = document.getElementById('btnVoice');
 
-// --- Точное удаление однотонного фиолетово-коричневого фона с фото в полный рост ---
 function cutOutFullBody(rawImg) {
   const w = rawImg.naturalWidth;
   const h = rawImg.naturalHeight;
 
-  // Обрезаем лишние пустые поля слева/справа, оставляя фигуру с кроссовками целиком
   const cropX = Math.floor(w * 0.22);
   const cropY = Math.floor(h * 0.02);
   const cropW = Math.floor(w * 0.56);
@@ -260,7 +257,6 @@ function cutOutFullBody(rawImg) {
   const imgData = ctx.getImageData(0, 0, cropW, cropH);
   const d = imgData.data;
 
-  // Берём эталонные цвета фона с левого верхнего (стена) и левого нижнего (пол) углов
   const wallR = d[0], wallG = d[1], wallB = d[2];
   const floorIdx = ((cropH - 1) * cropW) * 4;
   const floorR = d[floorIdx], floorG = d[floorIdx + 1], floorB = d[floorIdx + 2];
@@ -270,14 +266,12 @@ function cutOutFullBody(rawImg) {
 
   const isBackground = (idx) => {
     const r = d[idx], g = d[idx + 1], b = d[idx + 2];
-    // Фиолетовая стена или коричневый пол (включая мягкую тень под кроссовками)
     const dWall = colorDist(r, g, b, wallR, wallG, wallB);
     const dFloor = colorDist(r, g, b, floorR, floorG, floorB);
     const isDarkFloorShadow = (r > 45 && r < 95 && g > 30 && g < 72 && b > 20 && b < 55 && r > g && g >= b);
     return dWall < 46 || dFloor < 42 || isDarkFloorShadow;
   };
 
-  // Flood-fill от всех границ кадра (не задевает белые кроссовки и лицо внутри силуэта)
   const visited = new Uint8Array(cropW * cropH);
   const queue = [];
   for (let x = 0; x < cropW; x++) {
@@ -305,7 +299,6 @@ function cutOutFullBody(rawImg) {
     }
   }
 
-  // Убираем фиолетовый/коричневый ореол в 1-2 пикселя по контуру волос, худи и кроссовок
   for (let y = 1; y < cropH - 1; y++) {
     for (let x = 1; x < cropW - 1; x++) {
       const p = y * cropW + x;
@@ -327,7 +320,6 @@ function cutOutFullBody(rawImg) {
     }
   }
 
-  // Лёгкое сглаживание краёв вырезки
   const alphaCopy = new Uint8Array(cropW * cropH);
   for (let i = 0; i < cropW * cropH; i++) alphaCopy[i] = d[i * 4 + 3];
   for (let y = 1; y < cropH - 1; y++) {
@@ -355,7 +347,6 @@ function tryLoadPhoto(idx = 0) {
 }
 tryLoadPhoto();
 
-// --- Звуковой движок ---
 let audioCtx = null;
 function getAudio() {
   if (!audioCtx) {
