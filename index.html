@@ -264,12 +264,16 @@ function cutOutFullBody(rawImg) {
   const colorDist = (r1, g1, b1, r2, g2, b2) =>
     Math.hypot(r1 - r2, g1 - g2, b1 - b2);
 
+  // Защита тёплых русых волос и тона кожи от случайного удаления
+  const isWarmHairOrSkin = (r, g, b) =>
+    r > g && (r - b) > 18 && g > 40;
+
   const isBackground = (idx) => {
     const r = d[idx], g = d[idx + 1], b = d[idx + 2];
+    if (isWarmHairOrSkin(r, g, b)) return false;
     const dWall = colorDist(r, g, b, wallR, wallG, wallB);
     const dFloor = colorDist(r, g, b, floorR, floorG, floorB);
-    const isDarkFloorShadow = (r > 45 && r < 95 && g > 30 && g < 72 && b > 20 && b < 55 && r > g && g >= b);
-    return dWall < 46 || dFloor < 42 || isDarkFloorShadow;
+    return dWall < 28 || dFloor < 28;
   };
 
   const visited = new Uint8Array(cropW * cropH);
@@ -296,40 +300,6 @@ function cutOutFullBody(rawImg) {
       if (x < cropW - 1) queue.push(p + 1);
       if (y > 0) queue.push(p - cropW);
       if (y < cropH - 1) queue.push(p + cropW);
-    }
-  }
-
-  for (let y = 1; y < cropH - 1; y++) {
-    for (let x = 1; x < cropW - 1; x++) {
-      const p = y * cropW + x;
-      const idx = p * 4;
-      if (d[idx + 3] === 0) continue;
-
-      const nearTransparent =
-        d[idx - 4 + 3] === 0 ||
-        d[idx + 4 + 3] === 0 ||
-        d[idx - cropW * 4 + 3] === 0 ||
-        d[idx + cropW * 4 + 3] === 0;
-
-      if (nearTransparent) {
-        const r = d[idx], g = d[idx + 1], b = d[idx + 2];
-        if (colorDist(r, g, b, wallR, wallG, wallB) < 62 || colorDist(r, g, b, floorR, floorG, floorB) < 55) {
-          d[idx + 3] = 0;
-        }
-      }
-    }
-  }
-
-  const alphaCopy = new Uint8Array(cropW * cropH);
-  for (let i = 0; i < cropW * cropH; i++) alphaCopy[i] = d[i * 4 + 3];
-  for (let y = 1; y < cropH - 1; y++) {
-    for (let x = 1; x < cropW - 1; x++) {
-      const p = y * cropW + x;
-      const sum =
-        alphaCopy[p] +
-        alphaCopy[p - 1] + alphaCopy[p + 1] +
-        alphaCopy[p - cropW] + alphaCopy[p + cropW];
-      d[p * 4 + 3] = Math.round(sum / 5);
     }
   }
 
