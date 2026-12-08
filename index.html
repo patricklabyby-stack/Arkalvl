@@ -68,22 +68,23 @@ h1{
 #hero{
   position:absolute;
   left:50%;
-  bottom:-6px;
-  height:345px;
+  bottom:-10px;
+  height:375px;
   width:auto;
   transform:translateX(-50%);
   transform-origin:50% 100%;
   cursor:pointer;
   -webkit-user-drag:none;
-  filter:drop-shadow(0 6px 12px rgba(0,0,0,.25));
+  filter:drop-shadow(0 6px 12px rgba(0,0,0,.28));
   transition:transform .16s ease;
+  z-index:2;
 }
 #hero.talk{
-  animation:talkBounce .22s infinite alternate;
+  animation:talkBounce .2s infinite alternate;
 }
 @keyframes talkBounce{
   from{transform:translateX(-50%) scaleY(1) scaleX(1)}
-  to{transform:translateX(-50%) scaleY(1.04) scaleX(.97)}
+  to{transform:translateX(-50%) scaleY(1.035) scaleX(.975)}
 }
 #bub{
   position:absolute;
@@ -180,29 +181,8 @@ button.rec{background:#e53935;color:#fff}
     <div id="bub"></div>
     <div id="dark">🌙<br>Спит</div>
 
-    <!-- Персонаж Аркаша (SVG без фона; можно заменить src на свою картинку/base64) -->
-    <img id="hero" alt="Аркаша" src="data:image/svg+xml;utf8,
-    <svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 260 360'>
-      <ellipse cx='130' cy='346' rx='62' ry='10' fill='rgba(0,0,0,0.18)'/>
-      <rect x='82' y='215' width='96' height='115' rx='36' fill='%233949ab'/>
-      <rect x='115' y='215' width='30' height='115' fill='%23ffca28'/>
-      <rect x='54' y='225' width='30' height='78' rx='15' transform='rotate(14 54 225)' fill='%23ffcc80'/>
-      <rect x='176' y='225' width='30' height='78' rx='15' transform='rotate(-14 176 225)' fill='%23ffcc80'/>
-      <rect x='88' y='318' width='34' height='26' rx='10' fill='%23263238'/>
-      <rect x='138' y='318' width='34' height='26' rx='10' fill='%23263238'/>
-      <circle cx='130' cy='135' r='74' fill='%23ffcc80'/>
-      <circle cx='56' cy='140' r='16' fill='%23f5b868'/>
-      <circle cx='204' cy='140' r='16' fill='%23f5b868'/>
-      <path d='M58 105 Q130 34 202 105 Z' fill='%23e53935'/>
-      <rect x='92' y='96' width='176' height='14' rx='7' transform='translate(-38 0)' fill='%23c62828'/>
-      <circle cx='104' cy='132' r='14' fill='%23fff'/>
-      <circle cx='156' cy='132' r='14' fill='%23fff'/>
-      <circle cx='106' cy='133' r='7' fill='%231d2b3a'/>
-      <circle cx='154' cy='133' r='7' fill='%231d2b3a'/>
-      <circle cx='108' cy='130' r='2.5' fill='%23fff'/>
-      <circle cx='156' cy='130' r='2.5' fill='%23fff'/>
-      <path d='M98 168 Q130 192 162 168' fill='none' stroke='%236d3b1e' stroke-width='6' stroke-linecap='round'/>
-    </svg>">
+    <!-- Сюда подставляется вырезанный Аркаша без фона и белых краёв -->
+    <img id="hero" alt="Аркаша">
   </div>
 
   <div class="nd">
@@ -224,6 +204,9 @@ button.rec{background:#e53935;color:#fff}
 </div>
 
 <script>
+// Укажи путь к фото Аркаши (например './arkasha.jpg' или вставь data:image/...)
+const ARKASHA_PHOTO_SRC = './arkasha.png';
+
 const state = {
   hunger: 85,
   water: 85,
@@ -238,6 +221,98 @@ const hero = document.getElementById('hero');
 const bub = document.getElementById('bub');
 const dark = document.getElementById('dark');
 const btnVoice = document.getElementById('btnVoice');
+
+// --- Вырезка фона и зачистка белых артефактов у рук/краёв ---
+function buildCleanCutout(src) {
+  const rawImg = new Image();
+  rawImg.crossOrigin = 'anonymous';
+  rawImg.onload = () => {
+    const w = rawImg.naturalWidth;
+    const h = rawImg.naturalHeight;
+
+    // Кадрируем центр фигуры Аркаши (убираем левый коридор и правый стенд с текстом)
+    const cropX = Math.floor(w * 0.24);
+    const cropY = Math.floor(h * 0.28);
+    const cropW = Math.floor(w * 0.62);
+    const cropH = Math.floor(h * 0.72);
+
+    const canvas = document.createElement('canvas');
+    canvas.width = cropW;
+    canvas.height = cropH;
+    const ctx = canvas.getContext('2d', { willReadFrequently: true });
+    ctx.drawImage(rawImg, cropX, cropY, cropW, cropH, 0, 0, cropW, cropH);
+
+    const imgData = ctx.getImageData(0, 0, cropW, cropH);
+    const d = imgData.data;
+
+    // 1. Удаляем светлый/белый фон и светлые края с краёв кадра (flood-fill от границ)
+    const visited = new Uint8Array(cropW * cropH);
+    const isBgLike = (idx) => {
+      const r = d[idx], g = d[idx + 1], b = d[idx + 2];
+      const maxC = Math.max(r, g, b);
+      const minC = Math.min(r, g, b);
+      const sat = maxC - minC;
+      // Светлые/серые/белые пиксели фона и двери/потолка/бумаги
+      return (maxC > 155 && sat < 45) || (r > 185 && g > 185 && b > 185);
+    };
+
+    const queue = [];
+    for (let x = 0; x < cropW; x++) {
+      queue.push(x);
+      queue.push((cropH - 1) * cropW + x);
+    }
+    for (let y = 0; y < cropH; y++) {
+      queue.push(y * cropW);
+      queue.push(y * cropW + (cropW - 1));
+    }
+
+    while (queue.length) {
+      const p = queue.pop();
+      if (visited[p]) continue;
+      visited[p] = 1;
+      const idx = p * 4;
+      if (isBgLike(idx)) {
+        d[idx + 3] = 0;
+        const x = p % cropW;
+        const y = (p - x) / cropW;
+        if (x > 0) queue.push(p - 1);
+        if (x < cropW - 1) queue.push(p + 1);
+        if (y > 0) queue.push(p - cropW);
+        if (y < cropH - 1) queue.push(p + cropW);
+      }
+    }
+
+    // 2. Убираем белые «фигни» / засветы по краям фигуры и у рук
+    for (let y = 1; y < cropH - 1; y++) {
+      for (let x = 1; x < cropW - 1; x++) {
+        const p = y * cropW + x;
+        const idx = p * 4;
+        if (d[idx + 3] === 0) continue;
+
+        const r = d[idx], g = d[idx + 1], b = d[idx + 2];
+        const nearEmpty =
+          d[idx - 4 + 3] === 0 ||
+          d[idx + 4 + 3] === 0 ||
+          d[idx - cropW * 4 + 3] === 0 ||
+          d[idx + cropW * 4 + 3] === 0;
+
+        // Светлые края у прозрачности или яркие белые пятна на тёмной одежде
+        if ((nearEmpty && r > 140 && g > 140 && b > 140) || (r > 225 && g > 225 && b > 225)) {
+          d[idx + 3] = 0;
+        }
+      }
+    }
+
+    ctx.putImageData(imgData, 0, 0);
+    hero.src = canvas.toDataURL('image/png');
+  };
+  rawImg.onerror = () => {
+    // Если файл рядом не найден, оставляем пустой источник без ломаной иконки
+    hero.style.display = 'none';
+  };
+  rawImg.src = src;
+}
+buildCleanCutout(ARKASHA_PHOTO_SRC);
 
 // --- Звуковой движок (Web Audio API) ---
 let audioCtx = null;
@@ -258,7 +333,6 @@ function playSound(type) {
   const now = ctx.currentTime;
 
   if (type === 'water') {
-    // Буль-буль: серия восходящих пузырьков
     [0, 0.11, 0.22, 0.34].forEach((offset, i) => {
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
@@ -275,7 +349,6 @@ function playSound(type) {
       osc.stop(now + offset + 0.11);
     });
   } else if (type === 'eat') {
-    // Хруст / жевание
     [0, 0.14, 0.28].forEach((offset) => {
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
@@ -290,7 +363,6 @@ function playSound(type) {
       osc.stop(now + offset + 0.11);
     });
   } else if (type === 'play') {
-    // Весёлый перебор
     [330, 440, 554, 659].forEach((freq, i) => {
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
@@ -304,7 +376,6 @@ function playSound(type) {
       osc.stop(now + i * 0.08 + 0.13);
     });
   } else if (type === 'poke') {
-    // «Боинг / ой» при клике
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
     osc.type = 'sine';
@@ -348,7 +419,6 @@ function arkashaSay(text, opts = {}) {
   showBubble(text, duration);
   hero.classList.add('talk');
 
-  let spokenBySynth = false;
   if ('speechSynthesis' in window) {
     try {
       window.speechSynthesis.cancel();
@@ -359,14 +429,10 @@ function arkashaSay(text, opts = {}) {
       utt.onend = () => hero.classList.remove('talk');
       utt.onerror = () => hero.classList.remove('talk');
       window.speechSynthesis.speak(utt);
-      spokenBySynth = true;
     } catch (_) {}
   }
 
-  setTimeout(() => {
-    if (!spokenBySynth) hero.classList.remove('talk');
-    else hero.classList.remove('talk');
-  }, Math.max(duration, 900));
+  setTimeout(() => hero.classList.remove('talk'), Math.max(duration, 900));
 }
 
 function spawnEmoji(emoji) {
@@ -463,7 +529,7 @@ hero.addEventListener('click', () => {
   arkashaSay(replies[Math.floor(Math.random() * replies.length)], { pitch: 1.3, rate: 1.1 });
 });
 
-// --- Голос (SpeechRecognition -> ответ Аркаши + звуки по словам) ---
+// --- Голос ---
 const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
 let recognition = null;
 
