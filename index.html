@@ -65,26 +65,62 @@ h1{
   border-radius:8px;
   background:linear-gradient(#8fd3ff,#d6f1ff);
 }
-#hero{
+#heroWrap{
   position:absolute;
   left:50%;
-  bottom:-10px;
-  height:385px;
-  width:auto;
+  bottom:-8px;
+  width:270px;
+  height:390px;
   transform:translateX(-50%);
   transform-origin:50% 100%;
   cursor:pointer;
-  -webkit-user-drag:none;
-  filter:drop-shadow(0 6px 12px rgba(0,0,0,.28));
-  transition:transform .16s ease;
+  filter:drop-shadow(0 8px 14px rgba(0,0,0,.32));
+  animation:idleBreathe 2.8s ease-in-out infinite;
   z-index:2;
 }
-#hero.talk{
-  animation:talkBounce .2s infinite alternate;
+@keyframes idleBreathe{
+  0%,100%{transform:translateX(-50%) scaleY(1) scaleX(1)}
+  50%{transform:translateX(-50%) scaleY(1.015) scaleX(0.992)}
+}
+#heroWrap.talk{
+  animation:talkBounce .18s infinite alternate;
 }
 @keyframes talkBounce{
   from{transform:translateX(-50%) scaleY(1) scaleX(1)}
   to{transform:translateX(-50%) scaleY(1.035) scaleX(.975)}
+}
+#heroWrap.poke{
+  animation:pokeJump .32s ease;
+}
+@keyframes pokeJump{
+  0%{transform:translateX(-50%) scale(1)}
+  40%{transform:translateX(-50%) translateY(-16px) scale(1.04,.96)}
+  75%{transform:translateX(-50%) translateY(2px) scale(.97,1.03)}
+  100%{transform:translateX(-50%) scale(1)}
+}
+#heroSvg{
+  width:100%;
+  height:100%;
+  display:block;
+}
+#mouthOpen{display:none}
+#heroWrap.talk #mouthSmile{display:none}
+#heroWrap.talk #mouthOpen{
+  display:block;
+  animation:mouthChatter .16s infinite alternate;
+  transform-origin:150px 136px;
+}
+@keyframes mouthChatter{
+  from{transform:scaleY(.65)}
+  to{transform:scaleY(1.15)}
+}
+.eyelid{
+  opacity:0;
+  transition:opacity .08s;
+}
+#heroWrap.blink .eyelid,
+#heroWrap.asleep .eyelid{
+  opacity:1;
 }
 #bub{
   position:absolute;
@@ -180,7 +216,163 @@ button.rec{background:#e53935;color:#fff}
     <div class="win"></div>
     <div id="bub"></div>
     <div id="dark">🌙<br>Спит</div>
-    <img id="hero" alt="Аркаша">
+
+    <!-- Встроенный игровой персонаж Аркаша (лицо, шевелюра, чёрное худи, тело) -->
+    <div id="heroWrap" title="Нажми на Аркашу!">
+      <svg id="heroSvg" viewBox="0 0 300 440" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="skinGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#f5c6a5"/>
+            <stop offset="100%" stop-color="#e3a882"/>
+          </linearGradient>
+          <linearGradient id="hairGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#8b6543"/>
+            <stop offset="55%" stop-color="#69492d"/>
+            <stop offset="100%" stop-color="#4c331d"/>
+          </linearGradient>
+          <linearGradient id="hoodieGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#27292e"/>
+            <stop offset="55%" stop-color="#191b1f"/>
+            <stop offset="100%" stop-color="#101114"/>
+          </linearGradient>
+          <linearGradient id="pantsGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#16181c"/>
+            <stop offset="100%" stop-color="#0c0d10"/>
+          </linearGradient>
+        </defs>
+
+        <!-- Задние пряди волос -->
+        <path d="M98 76 C84 96, 86 128, 98 144 C106 146, 114 138, 114 138 L186 138 C186 138, 194 146, 202 144 C214 128, 216 96, 202 76 Z" fill="#4c331d"/>
+
+        <!-- Чёрные штаны -->
+        <path d="M92 332 L208 332 L216 440 L166 440 L150 374 L134 440 L84 440 Z" fill="url(#pantsGrad)"/>
+        <!-- Шнурок и складки на штанах -->
+        <path d="M136 334 C134 348, 132 358, 134 366" stroke="#2c2f36" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+        <path d="M144 334 C146 346, 145 356, 143 363" stroke="#2c2f36" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+        <path d="M108 360 Q116 392 112 435" stroke="#24272d" stroke-width="2" fill="none"/>
+        <path d="M192 360 Q184 392 188 435" stroke="#24272d" stroke-width="2" fill="none"/>
+
+        <!-- Туловище худи -->
+        <path d="M78 175 C92 158, 118 152, 150 152 C182 152, 208 158, 222 175 L212 334 C180 344, 120 344, 88 334 Z" fill="url(#hoodieGrad)"/>
+
+        <!-- Левый рукав (рука в кармане) -->
+        <path d="M80 174 C56 196, 48 242, 54 282 C58 304, 74 324, 93 334 L104 316 C92 302, 84 284, 84 264 C84 238, 92 212, 98 195 Z" fill="url(#hoodieGrad)" stroke="#0e0f12" stroke-width="1.5"/>
+        <!-- Складки левого рукава -->
+        <path d="M62 246 Q74 252 84 246" stroke="#2f3239" stroke-width="2" fill="none" stroke-linecap="round"/>
+        <path d="M60 272 Q73 278 85 270" stroke="#2f3239" stroke-width="2" fill="none" stroke-linecap="round"/>
+        <!-- Манжета левая -->
+        <path d="M82 316 L96 306 L104 320 L90 331 Z" fill="#141519" stroke="#2a2d33" stroke-width="1.2"/>
+
+        <!-- Правый рукав (рука в кармане) -->
+        <path d="M220 174 C244 196, 252 242, 246 282 C242 304, 226 324, 207 334 L196 316 C208 302, 216 284, 216 264 C216 238, 208 212, 202 195 Z" fill="url(#hoodieGrad)" stroke="#0e0f12" stroke-width="1.5"/>
+        <!-- Складки правого рукава -->
+        <path d="M238 246 Q226 252 216 246" stroke="#2f3239" stroke-width="2" fill="none" stroke-linecap="round"/>
+        <path d="M240 272 Q227 278 215 270" stroke="#2f3239" stroke-width="2" fill="none" stroke-linecap="round"/>
+        <!-- Манжета правая -->
+        <path d="M218 316 L204 306 L196 320 L210 331 Z" fill="#141519" stroke="#2a2d33" stroke-width="1.2"/>
+
+        <!-- Тёмный логотип на груди худи (как на фото) -->
+        <path d="M126 202 C122 214, 130 222, 146 216 L184 199 C164 205, 145 209, 137 207 C132 206, 131 201, 134 196 C130 198, 127 200, 126 202 Z" fill="#111216" stroke="#2b2e35" stroke-width="1.2"/>
+
+        <!-- Карман-кенгуру спереди -->
+        <path d="M112 268 L188 268 L200 326 C172 332, 128 332, 100 326 Z" fill="#15171b" stroke="#2a2d34" stroke-width="1.8" stroke-linejoin="round"/>
+        <!-- Боковые входы в карман -->
+        <path d="M112 268 L100 326" stroke="#0b0c0e" stroke-width="3" stroke-linecap="round"/>
+        <path d="M188 268 L200 326" stroke="#0b0c0e" stroke-width="3" stroke-linecap="round"/>
+        <!-- Нижняя резинка худи -->
+        <path d="M90 326 Q150 336 210 326 L208 338 Q150 348 92 338 Z" fill="#131519" stroke="#262930" stroke-width="1.2"/>
+
+        <!-- Капюшон худи вокруг шеи -->
+        <path d="M114 152 C110 166, 124 178, 150 178 C176 178, 190 166, 186 152 C180 144, 166 144, 150 148 C134 144, 120 144, 114 152 Z" fill="#14161a" stroke="#2d3038" stroke-width="1.8"/>
+        <path d="M122 158 C134 170, 166 170, 178 158" fill="none" stroke="#2e3139" stroke-width="2" stroke-linecap="round"/>
+
+        <!-- Шея -->
+        <path d="M134 134 L166 134 L169 162 C158 168, 142 168, 131 162 Z" fill="url(#skinGrad)"/>
+        <!-- Тень под подбородком -->
+        <path d="M134 138 Q150 148 166 138 L166 145 Q150 153 134 145 Z" fill="#cfa07e" opacity="0.65"/>
+
+        <!-- Уши -->
+        <ellipse cx="109" cy="106" rx="6.5" ry="11" fill="#eab593" stroke="#cf9876" stroke-width="1.2"/>
+        <ellipse cx="191" cy="106" rx="6.5" ry="11" fill="#eab593" stroke="#cf9876" stroke-width="1.2"/>
+
+        <!-- Голова / лицо -->
+        <path d="M110 86 C110 56, 190 56, 190 86 C190 116, 175 142, 150 143 C125 142, 110 116, 110 86 Z" fill="url(#skinGrad)" stroke="#d49c79" stroke-width="1.4"/>
+
+        <!-- Брови -->
+        <path d="M122 92 Q132 88 142 91" stroke="#4f351f" stroke-width="3.6" fill="none" stroke-linecap="round"/>
+        <path d="M158 91 Q168 88 178 92" stroke="#4f351f" stroke-width="3.6" fill="none" stroke-linecap="round"/>
+
+        <!-- Глаза -->
+        <g id="eyes">
+          <!-- Левый глаз -->
+          <ellipse cx="132" cy="101" rx="7.5" ry="4.8" fill="#ffffff"/>
+          <circle cx="132" cy="101" r="3.8" fill="#4b321e"/>
+          <circle cx="132" cy="101" r="1.8" fill="#140d07"/>
+          <circle cx="133.4" cy="99.6" r="1.1" fill="#ffffff"/>
+          <path d="M124 100 Q132 95 140 100" stroke="#3c2616" stroke-width="1.6" fill="none"/>
+
+          <!-- Правый глаз -->
+          <ellipse cx="168" cy="101" rx="7.5" ry="4.8" fill="#ffffff"/>
+          <circle cx="168" cy="101" r="3.8" fill="#4b321e"/>
+          <circle cx="168" cy="101" r="1.8" fill="#140d07"/>
+          <circle cx="169.4" cy="99.6" r="1.1" fill="#ffffff"/>
+          <path d="M160 100 Q168 95 176 100" stroke="#3c2616" stroke-width="1.6" fill="none"/>
+
+          <!-- Веки для моргания и сна -->
+          <g class="eyelid">
+            <ellipse cx="132" cy="101" rx="8.2" ry="5.5" fill="#eab593"/>
+            <path d="M124 102 Q132 105 140 102" stroke="#5a3d28" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+            <ellipse cx="168" cy="101" rx="8.2" ry="5.5" fill="#eab593"/>
+            <path d="M160 102 Q168 105 176 102" stroke="#5a3d28" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+          </g>
+        </g>
+
+        <!-- Нос -->
+        <path d="M150 99 L147 113 Q150 116 154 113" stroke="#c98e6b" stroke-width="2" fill="none" stroke-linecap="round"/>
+        <path d="M144 114 Q146 116 148 115" stroke="#c98e6b" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+        <path d="M152 115 Q154 116 156 114" stroke="#c98e6b" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+
+        <!-- Лёгкий румянец и носогубные складки -->
+        <ellipse cx="125" cy="113" rx="6" ry="3.2" fill="#e58c76" opacity="0.28"/>
+        <ellipse cx="175" cy="113" rx="6" ry="3.2" fill="#e58c76" opacity="0.28"/>
+        <path d="M132 118 Q129 124 132 128" stroke="#c98e6b" stroke-width="1.3" fill="none" stroke-linecap="round"/>
+        <path d="M168 118 Q171 124 168 128" stroke="#c98e6b" stroke-width="1.3" fill="none" stroke-linecap="round"/>
+
+        <!-- Рот в покое (широкая добрая улыбка с зубами) -->
+        <g id="mouthSmile">
+          <path d="M136 123 Q150 126 164 123 Q161 134 150 134 Q139 134 136 123 Z" fill="#ffffff" stroke="#b56558" stroke-width="1.8" stroke-linejoin="round"/>
+          <path d="M138 127 Q150 129 162 127" stroke="#d8d8d8" stroke-width="1" fill="none"/>
+        </g>
+
+        <!-- Рот во время разговора -->
+        <g id="mouthOpen">
+          <ellipse cx="150" cy="128" rx="11" ry="8" fill="#6b1d24" stroke="#b56558" stroke-width="1.8"/>
+          <path d="M141 123 Q150 125 159 123 L157 126 Q150 127 143 126 Z" fill="#ffffff"/>
+          <ellipse cx="150" cy="132" rx="6.5" ry="3.2" fill="#d95b66"/>
+        </g>
+
+        <!-- Фирменная пышная шевелюра и чёлка Аркаши -->
+        <g id="hairFront">
+          <path d="M104 114
+                   C96 96, 100 62, 122 48
+                   C136 39, 164 39, 178 48
+                   C200 62, 204 96, 196 114
+                   C193 102, 190 92, 186 86
+                   C182 92, 178 96, 174 90
+                   C170 84, 165 88, 160 93
+                   C155 86, 150 82, 146 91
+                   C140 85, 134 86, 129 93
+                   C124 88, 118 88, 114 95
+                   C110 100, 107 107, 104 114 Z"
+                fill="url(#hairGrad)" stroke="#442c18" stroke-width="1.5" stroke-linejoin="round"/>
+          <!-- Пряди и объём на волосах -->
+          <path d="M148 45 C140 58, 133 72, 130 88" stroke="#9e7652" stroke-width="2" fill="none" stroke-linecap="round"/>
+          <path d="M154 45 C160 58, 166 72, 170 88" stroke="#9e7652" stroke-width="2" fill="none" stroke-linecap="round"/>
+          <path d="M132 50 C120 64, 113 78, 110 96" stroke="#533720" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+          <path d="M168 50 C180 64, 187 78, 190 96" stroke="#533720" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+        </g>
+      </svg>
+    </div>
   </div>
 
   <div class="nd">
@@ -202,16 +394,6 @@ button.rec{background:#e53935;color:#fff}
 </div>
 
 <script>
-const CANDIDATE_PHOTOS = [
-  './arkasha.png',
-  './arkasha.PNG',
-  './arkasha.jpg',
-  './arkasha.JPG',
-  './arkasha.jpeg',
-  './Arkasha.png',
-  './Arkasha.jpg'
-];
-
 const state = {
   hunger: 85,
   water: 85,
@@ -222,111 +404,17 @@ const state = {
 };
 
 const room = document.getElementById('room');
-const hero = document.getElementById('hero');
+const heroWrap = document.getElementById('heroWrap');
 const bub = document.getElementById('bub');
 const dark = document.getElementById('dark');
 const btnVoice = document.getElementById('btnVoice');
 
-function processCutout(rawImg) {
-  const w = rawImg.naturalWidth;
-  const h = rawImg.naturalHeight;
-
-  const cropX = Math.floor(w * 0.24);
-  const cropY = Math.floor(h * 0.28);
-  const cropW = Math.floor(w * 0.62);
-  const cropH = Math.floor(h * 0.72);
-
-  const canvas = document.createElement('canvas');
-  canvas.width = cropW;
-  canvas.height = cropH;
-  const ctx = canvas.getContext('2d', { willReadFrequently: true });
-  ctx.drawImage(rawImg, cropX, cropY, cropW, cropH, 0, 0, cropW, cropH);
-
-  const imgData = ctx.getImageData(0, 0, cropW, cropH);
-  const d = imgData.data;
-
-  const visited = new Uint8Array(cropW * cropH);
-  const isBgLike = (idx) => {
-    const r = d[idx], g = d[idx + 1], b = d[idx + 2];
-    const maxC = Math.max(r, g, b);
-    const minC = Math.min(r, g, b);
-    const sat = maxC - minC;
-    return (maxC > 155 && sat < 45) || (r > 185 && g > 185 && b > 185);
-  };
-
-  const queue = [];
-  for (let x = 0; x < cropW; x++) {
-    queue.push(x);
-    queue.push((cropH - 1) * cropW + x);
-  }
-  for (let y = 0; y < cropH; y++) {
-    queue.push(y * cropW);
-    queue.push(y * cropW + (cropW - 1));
-  }
-
-  while (queue.length) {
-    const p = queue.pop();
-    if (visited[p]) continue;
-    visited[p] = 1;
-    const idx = p * 4;
-    if (isBgLike(idx)) {
-      d[idx + 3] = 0;
-      const x = p % cropW;
-      const y = (p - x) / cropW;
-      if (x > 0) queue.push(p - 1);
-      if (x < cropW - 1) queue.push(p + 1);
-      if (y > 0) queue.push(p - cropW);
-      if (y < cropH - 1) queue.push(p + cropW);
-    }
-  }
-
-  for (let y = 1; y < cropH - 1; y++) {
-    for (let x = 1; x < cropW - 1; x++) {
-      const p = y * cropW + x;
-      const idx = p * 4;
-      if (d[idx + 3] === 0) continue;
-
-      const r = d[idx], g = d[idx + 1], b = d[idx + 2];
-      const nearEmpty =
-        d[idx - 4 + 3] === 0 ||
-        d[idx + 4 + 3] === 0 ||
-        d[idx - cropW * 4 + 3] === 0 ||
-        d[idx + cropW * 4 + 3] === 0;
-
-      if ((nearEmpty && r > 135 && g > 135 && b > 135) || (r > 220 && g > 220 && b > 220)) {
-        d[idx + 3] = 0;
-      }
-    }
-  }
-
-  const copyA = new Uint8Array(cropW * cropH);
-  for (let i = 0; i < cropW * cropH; i++) {
-    copyA[i] = d[i * 4 + 3];
-  }
-  for (let y = 1; y < cropH - 1; y++) {
-    for (let x = 1; x < cropW - 1; x++) {
-      const p = y * cropW + x;
-      const idx = p * 4;
-      const sumA =
-        copyA[p] +
-        copyA[p - 1] + copyA[p + 1] +
-        copyA[p - cropW] + copyA[p + cropW];
-      d[idx + 3] = Math.round(sumA / 5);
-    }
-  }
-
-  ctx.putImageData(imgData, 0, 0);
-  hero.src = canvas.toDataURL('image/png');
-}
-
-function loadFirstAvailablePhoto(index = 0) {
-  if (index >= CANDIDATE_PHOTOS.length) return;
-  const img = new Image();
-  img.onload = () => processCutout(img);
-  img.onerror = () => loadFirstAvailablePhoto(index + 1);
-  img.src = CANDIDATE_PHOTOS[index] + '?v=' + Date.now();
-}
-loadFirstAvailablePhoto();
+// Естественное моргание
+setInterval(() => {
+  if (state.sleeping) return;
+  heroWrap.classList.add('blink');
+  setTimeout(() => heroWrap.classList.remove('blink'), 140);
+}, 3600);
 
 // --- Звуковой движок ---
 let audioCtx = null;
@@ -430,7 +518,7 @@ function showBubble(text, ms = 2200) {
 function arkashaSay(text, opts = {}) {
   const { pitch = 1.25, rate = 1.05, duration = 2200 } = opts;
   showBubble(text, duration);
-  hero.classList.add('talk');
+  heroWrap.classList.add('talk');
 
   if ('speechSynthesis' in window) {
     try {
@@ -439,13 +527,13 @@ function arkashaSay(text, opts = {}) {
       utt.lang = 'ru-RU';
       utt.pitch = pitch;
       utt.rate = rate;
-      utt.onend = () => hero.classList.remove('talk');
-      utt.onerror = () => hero.classList.remove('talk');
+      utt.onend = () => heroWrap.classList.remove('talk');
+      utt.onerror = () => heroWrap.classList.remove('talk');
       window.speechSynthesis.speak(utt);
     } catch (_) {}
   }
 
-  setTimeout(() => hero.classList.remove('talk'), Math.max(duration, 900));
+  setTimeout(() => heroWrap.classList.remove('talk'), Math.max(duration, 900));
 }
 
 function spawnEmoji(emoji) {
@@ -484,6 +572,7 @@ function wakeUpIfNeeded() {
   if (state.sleeping) {
     state.sleeping = false;
     dark.style.display = 'none';
+    heroWrap.classList.remove('asleep');
   }
 }
 
@@ -521,6 +610,7 @@ document.getElementById('btnPlay').addEventListener('click', () => {
 document.getElementById('btnSleep').addEventListener('click', () => {
   state.sleeping = !state.sleeping;
   dark.style.display = state.sleeping ? 'flex' : 'none';
+  heroWrap.classList.toggle('asleep', state.sleeping);
   playSound('sleep');
   if (state.sleeping) {
     showBubble('Хр-р-р... 💤', 2500);
@@ -531,12 +621,15 @@ document.getElementById('btnSleep').addEventListener('click', () => {
   }
 });
 
-hero.addEventListener('click', () => {
+heroWrap.addEventListener('click', () => {
   wakeUpIfNeeded();
   state.fun = clamp(state.fun + 5);
   renderBars();
   playSound('poke');
   spawnEmoji('✨');
+  heroWrap.classList.remove('poke');
+  void heroWrap.offsetWidth;
+  heroWrap.classList.add('poke');
   const replies = ['Чего тычешь?', 'Ой, щекотно!', 'Я тут!', 'Привет!'];
   arkashaSay(replies[Math.floor(Math.random() * replies.length)], { pitch: 1.3, rate: 1.1 });
 });
