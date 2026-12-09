@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Аркаша: Приключение</title>
 <style>
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;user-select:none;touch-action:none}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;user-select:none}
+.pad,.actions,.hud{touch-action:none}
 html,body{
   margin:0;
   padding:0;
@@ -177,6 +178,7 @@ canvas{
   text-align:center;
   padding:18px;
   z-index:12;
+  touch-action:manipulation;
 }
 .overlay.show{display:flex}
 
@@ -312,7 +314,7 @@ canvas{
     <h1 class="cover-title">АРКАША</h1>
     <div class="cover-sub" id="ovSub">ПРИКЛЮЧЕНИЕ</div>
     <p class="cover-quest" id="ovDesc">
-      Пройди препятствия, побеждай врагов-Аркаш с автоматом на 2 и 3 уровнях и собери все ноты!
+      Пройди препятствия и собери все ноты, чтобы Аркаша смог сыграть на скрипке!
     </p>
     <div class="level-picker" id="levelPicker" style="display:none">
       <button class="lvl-btn active" data-lvl="1">Уровень 1</button>
@@ -846,8 +848,13 @@ function syncFromTouchList(touchList) {
   refreshInputs();
 }
 
+function isOverlayTarget(target) {
+  return Boolean(target && target.closest && target.closest('#overlay button, #overlay .overlay, .hud button'));
+}
+
 document.addEventListener('touchstart', (e) => {
-  if (e.target && e.target.closest('button')) {
+  if (isOverlayTarget(e.target)) return;
+  if (e.target && e.target.closest('.pad button, .actions button')) {
     e.preventDefault();
   }
   ensureAudio();
@@ -855,12 +862,14 @@ document.addEventListener('touchstart', (e) => {
 }, { passive: false });
 
 document.addEventListener('touchmove', (e) => {
+  if (state.screen !== 'play') return;
   e.preventDefault();
   syncFromTouchList(e.touches);
 }, { passive: false });
 
 document.addEventListener('touchend', (e) => {
-  if (e.target && e.target.closest('button')) {
+  if (isOverlayTarget(e.target)) return;
+  if (e.target && e.target.closest('.pad button, .actions button')) {
     e.preventDefault();
   }
   syncFromTouchList(e.touches);
@@ -997,7 +1006,7 @@ function startLevel(lvlNum, startPlaying = true) {
     overlay.className = 'overlay cover-mode show';
     ovBadge.textContent = 'Музыкальное приключение • 3 уровня';
     ovSub.textContent = cfg.name.toUpperCase();
-    ovDesc.textContent = 'Пройди препятствия, побеждай врагов-Аркаш с автоматом на 2 и 3 уровнях и собери все ноты!';
+    ovDesc.textContent = 'Пройди препятствия и собери все ноты, чтобы Аркаша смог сыграть на скрипке!';
     ovBtn.textContent = 'Начать приключение';
   }
   updateHud();
@@ -1052,7 +1061,7 @@ document.getElementById('btnReplayMusic').addEventListener('click', () => {
   });
 });
 
-ovBtn.addEventListener('click', () => {
+function handlePrimaryOverlayAction() {
   ensureAudio();
   if (state.screen === 'cover') {
     startLevel(1, true);
@@ -1069,7 +1078,13 @@ ovBtn.addEventListener('click', () => {
   } else if (state.screen === 'finish' || state.screen === 'gameover') {
     startLevel(currentLevel, true);
   }
-});
+}
+
+ovBtn.addEventListener('click', handlePrimaryOverlayAction);
+ovBtn.addEventListener('touchend', (e) => {
+  e.preventDefault();
+  handlePrimaryOverlayAction();
+}, { passive: false });
 
 ovExtraBtn.addEventListener('click', () => {
   ensureAudio();
