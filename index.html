@@ -82,6 +82,10 @@ canvas{
   color:#2b1600;
   text-shadow:none;
 }
+.pill.lvl{
+  background:linear-gradient(#66bb6a,#2e7d32);
+  color:#fff;
+}
 .icon-btn{
   pointer-events:auto;
   width:40px;
@@ -91,7 +95,7 @@ canvas{
   background:linear-gradient(#ffd54f,#ffa000);
   color:#3a2200;
   font-weight:900;
-  font-size:16px;
+  font-size:15px;
   display:flex;
   align-items:center;
   justify-content:center;
@@ -171,7 +175,7 @@ canvas{
   justify-content:center;
   color:#fff;
   text-align:center;
-  padding:20px;
+  padding:18px;
   z-index:12;
 }
 .overlay.show{display:flex}
@@ -182,56 +186,80 @@ canvas{
     radial-gradient(circle at 50% 35%, #64b5f6 0%, #1e88e5 55%, #1565c0 100%);
 }
 .overlay.modal-mode{
-  background:rgba(10,18,32,.78);
+  background:rgba(10,18,32,.84);
 }
 
 .cover-badge{
-  font-size:13px;
+  font-size:12px;
   font-weight:800;
   letter-spacing:1.2px;
   text-transform:uppercase;
   color:#ffe082;
   background:rgba(0,0,0,.35);
   border:1px solid rgba(255,224,130,.45);
-  padding:4px 12px;
+  padding:3px 12px;
   border-radius:999px;
-  margin-bottom:8px;
+  margin-bottom:6px;
 }
 .cover-title{
   margin:0;
-  font-size:clamp(30px,5.2vw,48px);
+  font-size:clamp(28px,5vw,46px);
   font-weight:900;
   line-height:1.05;
   color:#ffd54f;
   text-shadow:0 4px 0 #7a3e00, 0 8px 20px rgba(0,0,0,.55);
 }
 .cover-sub{
-  margin:6px 0 12px;
-  padding:4px 16px;
+  margin:5px 0 10px;
+  padding:3px 16px;
   background:linear-gradient(90deg,transparent,rgba(255,213,79,.22),transparent);
   border-top:1px solid rgba(255,255,255,.3);
   border-bottom:1px solid rgba(255,255,255,.3);
-  font-size:15px;
+  font-size:14px;
   font-weight:800;
   letter-spacing:2px;
   color:#fff8e1;
 }
 .cover-quest{
-  max-width:520px;
-  margin:0 0 18px;
-  font-size:clamp(15px,2.3vw,19px);
+  max-width:540px;
+  margin:0 0 14px;
+  font-size:clamp(14px,2.1vw,18px);
   font-weight:700;
   line-height:1.35;
   color:#ffffff;
   text-shadow:0 2px 6px rgba(0,0,0,.65);
 }
+
+.level-picker{
+  display:flex;
+  flex-wrap:wrap;
+  justify-content:center;
+  gap:8px;
+  margin:4px 0 14px;
+}
+.lvl-btn{
+  border:2px solid rgba(255,255,255,.65);
+  border-radius:12px;
+  padding:8px 14px;
+  background:rgba(255,255,255,.14);
+  color:#fff;
+  font-size:13px;
+  font-weight:800;
+  cursor:pointer;
+}
+.lvl-btn.active{
+  border-color:#ffd54f;
+  background:linear-gradient(#ffd54f,#f57c00);
+  color:#241200;
+}
+
 .primary-btn{
   border:2px solid #fff3c4;
   border-radius:16px;
-  padding:12px 30px;
+  padding:11px 28px;
   background:linear-gradient(#ffca28,#f57c00);
   color:#fff;
-  font-size:17px;
+  font-size:16px;
   font-weight:900;
   cursor:pointer;
   text-shadow:0 2px 0 rgba(0,0,0,.35);
@@ -239,10 +267,10 @@ canvas{
 }
 .primary-btn:active{transform:scale(.96)}
 .secondary-btn{
-  margin-top:10px;
+  margin-top:8px;
   border:1px solid rgba(255,255,255,.45);
   border-radius:12px;
-  padding:8px 18px;
+  padding:7px 16px;
   background:rgba(255,255,255,.14);
   color:#fff;
   font-size:13px;
@@ -258,12 +286,13 @@ canvas{
   <div class="hud">
     <div class="hud-left">
       <div class="hearts" id="hearts">❤️❤️❤️</div>
+      <div class="pill lvl">Ур. <span id="lvlVal">1/3</span></div>
       <div class="pill">⏱ <span id="timerVal">292</span></div>
       <div class="pill notes">♪ <span id="notesVal">0 / 12</span></div>
     </div>
     <div class="hud-right">
       <button class="icon-btn" id="btnReplayMusic" title="Сыграть на скрипке">🎻</button>
-      <button class="icon-btn" id="btnPause" title="Пауза">❚❚</button>
+      <button class="icon-btn" id="btnPause" title="Выбор уровня / Пауза">❚❚</button>
     </div>
   </div>
 
@@ -279,12 +308,17 @@ canvas{
   </div>
 
   <div class="overlay cover-mode show" id="overlay">
-    <div class="cover-badge">Музыкальное приключение</div>
+    <div class="cover-badge" id="ovBadge">Музыкальное приключение • 3 уровня</div>
     <h1 class="cover-title">АРКАША</h1>
-    <div class="cover-sub">ПРИКЛЮЧЕНИЕ</div>
+    <div class="cover-sub" id="ovSub">ПРИКЛЮЧЕНИЕ</div>
     <p class="cover-quest" id="ovDesc">
-      Пройди препятствия и собери все ноты, чтобы Аркаша смог сыграть на скрипке!
+      Пройди 3 уровня, ломай блоки, обходи запреты и собери все ноты, чтобы Аркаша сыграл на скрипке!
     </p>
+    <div class="level-picker" id="levelPicker" style="display:none">
+      <button class="lvl-btn active" data-lvl="1">Уровень 1</button>
+      <button class="lvl-btn" data-lvl="2">Уровень 2</button>
+      <button class="lvl-btn" data-lvl="3">Уровень 3</button>
+    </div>
     <button class="primary-btn" id="ovBtn">Начать приключение</button>
     <button class="secondary-btn" id="ovExtraBtn" style="display:none">Сыграть мелодию ещё раз</button>
   </div>
@@ -304,12 +338,16 @@ const H = canvas.height;
 const GROUND_Y = 420;
 
 const heartsEl = document.getElementById('hearts');
+const lvlEl = document.getElementById('lvlVal');
 const timerEl = document.getElementById('timerVal');
 const notesEl = document.getElementById('notesVal');
 const overlay = document.getElementById('overlay');
+const ovBadge = document.getElementById('ovBadge');
+const ovSub = document.getElementById('ovSub');
 const ovDesc = document.getElementById('ovDesc');
 const ovBtn = document.getElementById('ovBtn');
 const ovExtraBtn = document.getElementById('ovExtraBtn');
+const levelPicker = document.getElementById('levelPicker');
 
 let heroFullSprite = null;
 function cutOutArkashaFromPhoto(rawImg) {
@@ -487,47 +525,173 @@ function playViolinMelody(notesCollected, totalNotes) {
   }
 }
 
-const WORLD_W = 3200;
-
-const groundSegments = [
-  { x: 0, w: 660 },
-  { x: 750, w: 720 },
-  { x: 1570, w: 760 },
-  { x: 2430, w: 770 }
-];
-
-function createInitialBlocks() {
-  return [
-    { x: 430, y: 292, w: 46, h: 46, type: 'stone', hasNote: true, broken: false },
-    { x: 476, y: 292, w: 46, h: 46, type: 'noteBlock', hasNote: true, broken: false },
-    { x: 522, y: 292, w: 46, h: 46, type: 'stone', hasNote: false, broken: false },
-    { x: 568, y: 292, w: 46, h: 46, type: 'noteBlock', hasNote: true, broken: false },
-    { x: 614, y: 292, w: 46, h: 46, type: 'stone', hasNote: false, broken: false },
-    { x: 522, y: 204, w: 46, h: 46, type: 'noteBlock', hasNote: true, broken: false },
-
-    { x: 1120, y: 292, w: 46, h: 46, type: 'noteBlock', hasNote: true, broken: false },
-    { x: 1166, y: 292, w: 46, h: 46, type: 'stone', hasNote: true, broken: false },
-    { x: 1212, y: 292, w: 46, h: 46, type: 'noteBlock', hasNote: true, broken: false },
-
-    { x: 1860, y: 282, w: 46, h: 46, type: 'stone', hasNote: false, broken: false },
-    { x: 1906, y: 282, w: 46, h: 46, type: 'noteBlock', hasNote: true, broken: false },
-    { x: 1952, y: 282, w: 46, h: 46, type: 'noteBlock', hasNote: true, broken: false },
-    { x: 1998, y: 282, w: 46, h: 46, type: 'stone', hasNote: false, broken: false },
-    { x: 1929, y: 196, w: 46, h: 46, type: 'noteBlock', hasNote: true, broken: false }
-  ];
-}
-
-function createInitialBarriers() {
-  return [
-    { x: 1310, y: GROUND_Y - 84, w: 28, h: 84, reqNotes: 4, label: '4 ♪' },
-    { x: 2520, y: GROUND_Y - 84, w: 28, h: 84, reqNotes: 8, label: '8 ♪' }
-  ];
-}
-
-const stumps = [
-  { x: 960, y: GROUND_Y - 46, w: 52, h: 46 },
-  { x: 2150, y: GROUND_Y - 46, w: 52, h: 46 }
-];
+const LEVELS = {
+  1: {
+    name: 'Уровень 1 • Долина нот',
+    worldW: 3200,
+    timeLimit: 292,
+    skyTop: '#00b0ff',
+    skyMid: '#64d8ff',
+    groundSegments: [
+      { x: 0, w: 660 },
+      { x: 750, w: 720 },
+      { x: 1570, w: 760 },
+      { x: 2430, w: 770 }
+    ],
+    blocks: [
+      { x: 430, y: 292, w: 46, h: 46, type: 'stone', hasNote: true },
+      { x: 476, y: 292, w: 46, h: 46, type: 'noteBlock', hasNote: true },
+      { x: 522, y: 292, w: 46, h: 46, type: 'stone', hasNote: false },
+      { x: 568, y: 292, w: 46, h: 46, type: 'noteBlock', hasNote: true },
+      { x: 614, y: 292, w: 46, h: 46, type: 'stone', hasNote: false },
+      { x: 522, y: 204, w: 46, h: 46, type: 'noteBlock', hasNote: true },
+      { x: 1120, y: 292, w: 46, h: 46, type: 'noteBlock', hasNote: true },
+      { x: 1166, y: 292, w: 46, h: 46, type: 'stone', hasNote: true },
+      { x: 1212, y: 292, w: 46, h: 46, type: 'noteBlock', hasNote: true },
+      { x: 1860, y: 282, w: 46, h: 46, type: 'stone', hasNote: false },
+      { x: 1906, y: 282, w: 46, h: 46, type: 'noteBlock', hasNote: true },
+      { x: 1952, y: 282, w: 46, h: 46, type: 'noteBlock', hasNote: true },
+      { x: 1998, y: 282, w: 46, h: 46, type: 'stone', hasNote: false },
+      { x: 1929, y: 196, w: 46, h: 46, type: 'noteBlock', hasNote: true }
+    ],
+    barriers: [
+      { x: 1310, y: GROUND_Y - 84, w: 28, h: 84, reqNotes: 4, label: '4 ♪' },
+      { x: 2520, y: GROUND_Y - 84, w: 28, h: 84, reqNotes: 8, label: '8 ♪' }
+    ],
+    stumps: [
+      { x: 960, y: GROUND_Y - 46, w: 52, h: 46 },
+      { x: 2150, y: GROUND_Y - 46, w: 52, h: 46 }
+    ],
+    notes: [
+      { x: 375, y: 340, r: 18, style: 'eighthPair' },
+      { x: 420, y: 340, r: 18, style: 'eighthSingle' },
+      { x: 465, y: 340, r: 18, style: 'quarter' },
+      { x: 850, y: 250, r: 18, style: 'treble' },
+      { x: 894, y: 250, r: 18, style: 'eighthPair' },
+      { x: 938, y: 250, r: 18, style: 'sixteenth' },
+      { x: 1460, y: 280, r: 18, style: 'half' },
+      { x: 1504, y: 280, r: 18, style: 'eighthSingle' },
+      { x: 2270, y: 280, r: 18, style: 'treble' },
+      { x: 2314, y: 280, r: 18, style: 'eighthPair' },
+      { x: 2820, y: 365, r: 18, style: 'quarter' },
+      { x: 2865, y: 365, r: 18, style: 'sixteenth' }
+    ],
+    enemies: [
+      { x: 560, y: GROUND_Y - 34, w: 42, h: 34, vx: -65, minX: 390, maxX: 640 },
+      { x: 1180, y: GROUND_Y - 34, w: 42, h: 34, vx: -75, minX: 1020, maxX: 1430 },
+      { x: 1940, y: GROUND_Y - 34, w: 42, h: 34, vx: -85, minX: 1600, maxX: 2280 },
+      { x: 2680, y: GROUND_Y - 34, w: 42, h: 34, vx: -90, minX: 2470, maxX: 2980 }
+    ]
+  },
+  2: {
+    name: 'Уровень 2 • Озёрный перевал',
+    worldW: 3400,
+    timeLimit: 260,
+    skyTop: '#0277bd',
+    skyMid: '#4fc3f7',
+    groundSegments: [
+      { x: 0, w: 580 },
+      { x: 690, w: 620 },
+      { x: 1430, w: 680 },
+      { x: 2230, w: 1170 }
+    ],
+    blocks: [
+      { x: 390, y: 292, w: 46, h: 46, type: 'noteBlock', hasNote: true },
+      { x: 436, y: 292, w: 46, h: 46, type: 'stone', hasNote: true },
+      { x: 960, y: 285, w: 46, h: 46, type: 'stone', hasNote: false },
+      { x: 1006, y: 285, w: 46, h: 46, type: 'noteBlock', hasNote: true },
+      { x: 1052, y: 285, w: 46, h: 46, type: 'noteBlock', hasNote: true },
+      { x: 1660, y: 282, w: 46, h: 46, type: 'noteBlock', hasNote: true },
+      { x: 1706, y: 282, w: 46, h: 46, type: 'stone', hasNote: true },
+      { x: 2460, y: 282, w: 46, h: 46, type: 'noteBlock', hasNote: true },
+      { x: 2506, y: 282, w: 46, h: 46, type: 'stone', hasNote: false },
+      { x: 2552, y: 282, w: 46, h: 46, type: 'noteBlock', hasNote: true }
+    ],
+    barriers: [
+      { x: 1210, y: GROUND_Y - 84, w: 28, h: 84, reqNotes: 3, label: '3 ♪' },
+      { x: 2680, y: GROUND_Y - 84, w: 28, h: 84, reqNotes: 7, label: '7 ♪' }
+    ],
+    stumps: [
+      { x: 820, y: GROUND_Y - 46, w: 52, h: 46 },
+      { x: 1560, y: GROUND_Y - 46, w: 52, h: 46 },
+      { x: 2340, y: GROUND_Y - 46, w: 52, h: 46 }
+    ],
+    notes: [
+      { x: 320, y: 345, r: 18, style: 'eighthPair' },
+      { x: 365, y: 345, r: 18, style: 'treble' },
+      { x: 750, y: 320, r: 18, style: 'quarter' },
+      { x: 1120, y: 240, r: 18, style: 'eighthSingle' },
+      { x: 1380, y: 270, r: 18, style: 'sixteenth' },
+      { x: 1820, y: 250, r: 18, style: 'half' },
+      { x: 2150, y: 275, r: 18, style: 'eighthPair' },
+      { x: 2820, y: 350, r: 18, style: 'treble' },
+      { x: 2865, y: 350, r: 18, style: 'quarter' },
+      { x: 2910, y: 350, r: 18, style: 'sixteenth' }
+    ],
+    enemies: [
+      { x: 480, y: GROUND_Y - 34, w: 42, h: 34, vx: -85, minX: 300, maxX: 560 },
+      { x: 1030, y: GROUND_Y - 34, w: 42, h: 34, vx: -95, minX: 880, maxX: 1190 },
+      { x: 1840, y: GROUND_Y - 34, w: 42, h: 34, vx: -105, minX: 1620, maxX: 2070 },
+      { x: 2420, y: GROUND_Y - 34, w: 42, h: 34, vx: -105, minX: 2260, maxX: 2650 },
+      { x: 2980, y: GROUND_Y - 34, w: 42, h: 34, vx: -115, minX: 2730, maxX: 3220 }
+    ]
+  },
+  3: {
+    name: 'Уровень 3 • Горный финал',
+    worldW: 3600,
+    timeLimit: 240,
+    skyTop: '#1a237e',
+    skyMid: '#42a5f5',
+    groundSegments: [
+      { x: 0, w: 540 },
+      { x: 665, w: 560 },
+      { x: 1355, w: 620 },
+      { x: 2105, w: 620 },
+      { x: 2855, w: 745 }
+    ],
+    blocks: [
+      { x: 370, y: 292, w: 46, h: 46, type: 'noteBlock', hasNote: true },
+      { x: 416, y: 292, w: 46, h: 46, type: 'stone', hasNote: true },
+      { x: 920, y: 285, w: 46, h: 46, type: 'noteBlock', hasNote: true },
+      { x: 966, y: 285, w: 46, h: 46, type: 'stone', hasNote: false },
+      { x: 1012, y: 285, w: 46, h: 46, type: 'noteBlock', hasNote: true },
+      { x: 1620, y: 282, w: 46, h: 46, type: 'stone', hasNote: true },
+      { x: 1666, y: 282, w: 46, h: 46, type: 'noteBlock', hasNote: true },
+      { x: 2340, y: 282, w: 46, h: 46, type: 'noteBlock', hasNote: true },
+      { x: 2386, y: 282, w: 46, h: 46, type: 'stone', hasNote: true },
+      { x: 3060, y: 282, w: 46, h: 46, type: 'noteBlock', hasNote: true }
+    ],
+    barriers: [
+      { x: 1150, y: GROUND_Y - 84, w: 28, h: 84, reqNotes: 4, label: '4 ♪' },
+      { x: 2630, y: GROUND_Y - 84, w: 28, h: 84, reqNotes: 8, label: '8 ♪' }
+    ],
+    stumps: [
+      { x: 790, y: GROUND_Y - 46, w: 52, h: 46 },
+      { x: 1490, y: GROUND_Y - 46, w: 52, h: 46 },
+      { x: 2220, y: GROUND_Y - 46, w: 52, h: 46 },
+      { x: 2950, y: GROUND_Y - 46, w: 52, h: 46 }
+    ],
+    notes: [
+      { x: 300, y: 340, r: 18, style: 'treble' },
+      { x: 720, y: 315, r: 18, style: 'eighthPair' },
+      { x: 1080, y: 245, r: 18, style: 'quarter' },
+      { x: 1290, y: 270, r: 18, style: 'sixteenth' },
+      { x: 1760, y: 245, r: 18, style: 'half' },
+      { x: 2040, y: 270, r: 18, style: 'eighthSingle' },
+      { x: 2480, y: 245, r: 18, style: 'treble' },
+      { x: 2790, y: 270, r: 18, style: 'eighthPair' },
+      { x: 3180, y: 350, r: 18, style: 'quarter' },
+      { x: 3230, y: 350, r: 18, style: 'sixteenth' }
+    ],
+    enemies: [
+      { x: 450, y: GROUND_Y - 34, w: 42, h: 34, vx: -105, minX: 290, maxX: 520 },
+      { x: 990, y: GROUND_Y - 34, w: 42, h: 34, vx: -115, minX: 850, maxX: 1130 },
+      { x: 1720, y: GROUND_Y - 34, w: 42, h: 34, vx: -120, minX: 1550, maxX: 1940 },
+      { x: 2440, y: GROUND_Y - 34, w: 42, h: 34, vx: -125, minX: 2280, maxX: 2610 },
+      { x: 3180, y: GROUND_Y - 34, w: 42, h: 34, vx: -130, minX: 3010, maxX: 3420 }
+    ]
+  }
+};
 
 const trees = [
   { x: 95, scale: 0.95, pink: true },
@@ -535,51 +699,38 @@ const trees = [
   { x: 820, scale: 1.05, pink: false },
   { x: 1350, scale: 0.9, pink: true },
   { x: 1720, scale: 1.0, pink: false },
-  { x: 2560, scale: 1.05, pink: true }
+  { x: 2560, scale: 1.05, pink: true },
+  { x: 3080, scale: 0.95, pink: false }
 ];
 
-const bushes = [345, 1060, 1660, 2320, 2740];
+const bushes = [345, 1060, 1660, 2320, 2740, 3150];
 
-function createInitialNotes() {
-  return [
-    { x: 375, y: 340, r: 18, taken: false, style: 'eighthPair' },
-    { x: 420, y: 340, r: 18, taken: false, style: 'eighthSingle' },
-    { x: 465, y: 340, r: 18, taken: false, style: 'quarter' },
-    { x: 850, y: 250, r: 18, taken: false, style: 'treble' },
-    { x: 894, y: 250, r: 18, taken: false, style: 'eighthPair' },
-    { x: 938, y: 250, r: 18, taken: false, style: 'sixteenth' },
-    { x: 1460, y: 280, r: 18, taken: false, style: 'half' },
-    { x: 1504, y: 280, r: 18, taken: false, style: 'eighthSingle' },
-    { x: 2270, y: 280, r: 18, taken: false, style: 'treble' },
-    { x: 2314, y: 280, r: 18, taken: false, style: 'eighthPair' },
-    { x: 2820, y: 365, r: 18, taken: false, style: 'quarter' },
-    { x: 2865, y: 365, r: 18, taken: false, style: 'sixteenth' }
-  ];
+function buildLevelEntities(lvlNum) {
+  const cfg = LEVELS[lvlNum] || LEVELS[1];
+  return {
+    blocks: cfg.blocks.map((b) => ({ ...b, broken: false })),
+    barriers: cfg.barriers.map((bar) => ({ ...bar })),
+    stumps: cfg.stumps.map((s) => ({ ...s })),
+    worldNotes: cfg.notes.map((n) => ({ ...n, taken: false })),
+    enemies: cfg.enemies.map((en) => ({ ...en, alive: true }))
+  };
 }
 
-const TOTAL_NOTES = createInitialNotes().length;
-
-function createInitialEnemies() {
-  return [
-    { x: 560, y: GROUND_Y - 34, w: 42, h: 34, vx: -65, minX: 390, maxX: 640, alive: true },
-    { x: 1180, y: GROUND_Y - 34, w: 42, h: 34, vx: -75, minX: 1020, maxX: 1430, alive: true },
-    { x: 1940, y: GROUND_Y - 34, w: 42, h: 34, vx: -85, minX: 1600, maxX: 2280, alive: true },
-    { x: 2680, y: GROUND_Y - 34, w: 42, h: 34, vx: -90, minX: 2470, maxX: 2980, alive: true }
-  ];
-}
+let currentLevel = 1;
+let totalNotesInLevel = LEVELS[1].notes.length;
 
 let state = {
   screen: 'cover',
   lives: 3,
   notes: 0,
-  timeLeft: 292,
+  timeLeft: LEVELS[1].timeLimit,
   timeAcc: 0,
   camX: 0,
   invuln: 0,
   playingViolin: false,
   violinTimer: 0,
   player: {
-    x: 210,
+    x: 180,
     y: GROUND_Y - 96,
     w: 54,
     h: 96,
@@ -591,13 +742,10 @@ let state = {
     walkPhase: 0,
     atkCooldown: 0
   },
-  blocks: createInitialBlocks(),
-  barriers: createInitialBarriers(),
+  ...buildLevelEntities(1),
   particles: [],
   projectiles: [],
-  popups: [],
-  worldNotes: createInitialNotes(),
-  enemies: createInitialEnemies()
+  popups: []
 };
 
 const input = { left: false, right: false, down: false, jumpPressed: false, atkPressed: false };
@@ -624,20 +772,32 @@ function syncHoldKey(key) {
   if (el) el.classList.toggle('active', input[key]);
 }
 
-function resetRun(startPlaying = true) {
+function syncLevelPickerUI() {
+  document.querySelectorAll('.lvl-btn').forEach((btn) => {
+    const n = Number(btn.dataset.lvl);
+    btn.classList.toggle('active', n === currentLevel);
+  });
+}
+
+function startLevel(lvlNum, startPlaying = true) {
+  currentLevel = LEVELS[lvlNum] ? lvlNum : 1;
+  const cfg = LEVELS[currentLevel];
+  totalNotesInLevel = cfg.notes.length;
   clearAllHolds();
+  syncLevelPickerUI();
+
   state = {
     screen: startPlaying ? 'play' : 'cover',
     lives: 3,
     notes: 0,
-    timeLeft: 292,
+    timeLeft: cfg.timeLimit,
     timeAcc: 0,
     camX: 0,
     invuln: 0,
     playingViolin: false,
     violinTimer: 0,
     player: {
-      x: 210,
+      x: 180,
       y: GROUND_Y - 96,
       w: 54,
       h: 96,
@@ -649,20 +809,22 @@ function resetRun(startPlaying = true) {
       walkPhase: 0,
       atkCooldown: 0
     },
-    blocks: createInitialBlocks(),
-    barriers: createInitialBarriers(),
+    ...buildLevelEntities(currentLevel),
     particles: [],
     projectiles: [],
-    popups: [],
-    worldNotes: createInitialNotes(),
-    enemies: createInitialEnemies()
+    popups: []
   };
+
   ovExtraBtn.style.display = 'none';
+  levelPicker.style.display = 'none';
+
   if (startPlaying) {
     overlay.classList.remove('show');
   } else {
     overlay.className = 'overlay cover-mode show';
-    ovDesc.textContent = 'Пройди препятствия и собери все ноты, чтобы Аркаша смог сыграть на скрипке!';
+    ovBadge.textContent = 'Музыкальное приключение • 3 уровня';
+    ovSub.textContent = cfg.name.toUpperCase();
+    ovDesc.textContent = 'Пройди 3 уровня, ломай блоки, обходи запреты и собери все ноты, чтобы Аркаша сыграл на скрипке!';
     ovBtn.textContent = 'Начать приключение';
   }
   updateHud();
@@ -670,8 +832,9 @@ function resetRun(startPlaying = true) {
 
 function updateHud() {
   heartsEl.textContent = '❤️'.repeat(Math.max(0, state.lives)) || '🖤';
+  lvlEl.textContent = `${currentLevel}/3`;
   timerEl.textContent = String(Math.max(0, Math.ceil(state.timeLeft)));
-  notesEl.textContent = `${state.notes} / ${TOTAL_NOTES}`;
+  notesEl.textContent = `${state.notes} / ${totalNotesInLevel}`;
 }
 
 function bindHoldButton(id, key) {
@@ -724,7 +887,6 @@ function bindHoldButton(id, key) {
   el.addEventListener('touchend', stopTouchOnEl, { passive: false });
   el.addEventListener('touchcancel', () => clearAllHolds(), { passive: false });
 
-  // Поддержка мыши для десктопа
   el.addEventListener('mousedown', (e) => {
     if (e.button !== 0) return;
     getAudio();
@@ -807,7 +969,7 @@ window.addEventListener('keydown', (e) => {
   if (e.code === 'KeyE' || e.code === 'KeyF' || e.code === 'KeyZ') {
     if (!e.repeat) input.atkPressed = true;
   }
-  if (e.code === 'Escape' || e.code === 'KeyP') togglePause();
+  if (e.code === 'Escape' || e.code === 'KeyP') togglePauseMenu();
 });
 
 window.addEventListener('keyup', (e) => {
@@ -825,27 +987,47 @@ window.addEventListener('keyup', (e) => {
   }
 });
 
-function togglePause() {
+function openLevelPauseMenu() {
   clearAllHolds();
+  syncLevelPickerUI();
+  state.screen = 'pause';
+  overlay.className = 'overlay modal-mode show';
+  ovBadge.textContent = 'Пауза и выбор уровня';
+  ovSub.textContent = LEVELS[currentLevel].name.toUpperCase();
+  ovDesc.textContent = 'Выбери уровень (1, 2 или 3) или нажми «Продолжить»:';
+  levelPicker.style.display = 'flex';
+  ovBtn.textContent = 'Продолжить';
+  ovExtraBtn.style.display = 'none';
+}
+
+function togglePauseMenu() {
   if (state.screen === 'play') {
-    state.screen = 'pause';
-    overlay.className = 'overlay modal-mode show';
-    ovDesc.textContent = 'Игра на паузе. Продолжай путь и собирай ноты для скрипки!';
-    ovBtn.textContent = 'Продолжить';
-    ovExtraBtn.style.display = 'none';
+    openLevelPauseMenu();
   } else if (state.screen === 'pause') {
     state.screen = 'play';
+    levelPicker.style.display = 'none';
     overlay.classList.remove('show');
   }
 }
 
-document.getElementById('btnPause').addEventListener('click', togglePause);
+document.getElementById('btnPause').addEventListener('click', () => {
+  getAudio();
+  togglePauseMenu();
+});
+
+document.querySelectorAll('.lvl-btn').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    getAudio();
+    const chosen = Number(btn.dataset.lvl);
+    startLevel(chosen, true);
+  });
+});
 
 document.getElementById('btnReplayMusic').addEventListener('click', () => {
   getAudio();
   state.playingViolin = true;
   state.violinTimer = 2.6;
-  playViolinMelody(state.notes, TOTAL_NOTES);
+  playViolinMelody(state.notes, totalNotesInLevel);
   state.popups.push({
     x: state.player.x + state.player.w / 2,
     y: state.player.y - 24,
@@ -856,10 +1038,20 @@ document.getElementById('btnReplayMusic').addEventListener('click', () => {
 
 ovBtn.addEventListener('click', () => {
   getAudio();
-  if (state.screen === 'cover' || state.screen === 'finish' || state.screen === 'gameover') {
-    resetRun(true);
+  if (state.screen === 'cover') {
+    startLevel(1, true);
   } else if (state.screen === 'pause') {
-    togglePause();
+    state.screen = 'play';
+    levelPicker.style.display = 'none';
+    overlay.classList.remove('show');
+  } else if (state.screen === 'levelComplete') {
+    if (currentLevel < 3) {
+      startLevel(currentLevel + 1, true);
+    } else {
+      startLevel(1, true);
+    }
+  } else if (state.screen === 'finish' || state.screen === 'gameover') {
+    startLevel(currentLevel, true);
   }
 });
 
@@ -867,32 +1059,46 @@ ovExtraBtn.addEventListener('click', () => {
   getAudio();
   state.playingViolin = true;
   state.violinTimer = 2.8;
-  playViolinMelody(state.notes, TOTAL_NOTES);
+  playViolinMelody(state.notes, totalNotesInLevel);
 });
 
 function showFinishScreen() {
   clearAllHolds();
-  state.screen = 'finish';
   state.playingViolin = true;
   state.violinTimer = 3.2;
-  playViolinMelody(state.notes, TOTAL_NOTES);
+  playViolinMelody(state.notes, totalNotesInLevel);
 
   overlay.className = 'overlay modal-mode show';
-  if (state.notes >= TOTAL_NOTES) {
-    ovDesc.textContent = `Все ${TOTAL_NOTES} нот собраны! Аркаша играет полную мелодию на скрипке!`;
+  levelPicker.style.display = 'flex';
+  syncLevelPickerUI();
+
+  if (currentLevel < 3) {
+    state.screen = 'levelComplete';
+    ovBadge.textContent = `${LEVELS[currentLevel].name} пройден!`;
+    ovSub.textContent = 'СЛЕДУЮЩИЙ ЭТАП';
+    ovDesc.textContent = `Собрано нот: ${state.notes} из ${totalNotesInLevel}. Переходим на Уровень ${currentLevel + 1} или выбери уровень вручную:`;
+    ovBtn.textContent = `Перейти на Уровень ${currentLevel + 1}`;
+    ovExtraBtn.style.display = 'inline-block';
   } else {
-    ovDesc.textContent = `Путь пройден! Собрано нот: ${state.notes} из ${TOTAL_NOTES}. Аркаша играет на скрипке!`;
+    state.screen = 'finish';
+    ovBadge.textContent = 'Все 3 уровня пройдены!';
+    ovSub.textContent = 'СКРИПИЧНЫЙ ФИНАЛ';
+    ovDesc.textContent = `Финал пройден! Собрано нот на уровне: ${state.notes} из ${totalNotesInLevel}. Аркаша играет на скрипке!`;
+    ovBtn.textContent = 'Сыграть уровень 3 ещё раз';
+    ovExtraBtn.style.display = 'inline-block';
   }
-  ovBtn.textContent = 'Сыграть ещё раз';
-  ovExtraBtn.style.display = 'inline-block';
 }
 
 function showGameOverScreen(reason) {
   clearAllHolds();
   state.screen = 'gameover';
   overlay.className = 'overlay modal-mode show';
-  ovDesc.textContent = `${reason} Собрано нот: ${state.notes} из ${TOTAL_NOTES}. Попробуй снова!`;
-  ovBtn.textContent = 'Начать заново';
+  levelPicker.style.display = 'flex';
+  syncLevelPickerUI();
+  ovBadge.textContent = LEVELS[currentLevel].name;
+  ovSub.textContent = 'ПОПЫТКА ЗАВЕРШЕНА';
+  ovDesc.textContent = `${reason} Собрано нот: ${state.notes} из ${totalNotesInLevel}.`;
+  ovBtn.textContent = 'Начать уровень заново';
   ovExtraBtn.style.display = 'none';
 }
 
@@ -944,8 +1150,9 @@ function breakBlock(b) {
 }
 
 function isOverAnyGround(px, pw) {
+  const segs = LEVELS[currentLevel].groundSegments;
   const center = px + pw * 0.5;
-  return groundSegments.some((seg) => center >= seg.x + 6 && center <= seg.x + seg.w - 6);
+  return segs.some((seg) => center >= seg.x + 6 && center <= seg.x + seg.w - 6);
 }
 
 function getActiveBarriers() {
@@ -953,10 +1160,10 @@ function getActiveBarriers() {
 }
 
 function update(dt) {
-  // Защита от зависшего сенсорного удержания на iOS
-  const hasTouchHold =
-    activeHoldPointers.left.has('t_0') ||
-    [...activeHoldPointers.left, ...activeHoldPointers.right, ...activeHoldPointers.down].some((id) => String(id).startsWith('t_'));
+  const cfg = LEVELS[currentLevel];
+
+  const hasTouchHold = [...activeHoldPointers.left, ...activeHoldPointers.right, ...activeHoldPointers.down]
+    .some((id) => String(id).startsWith('t_'));
   if (hasTouchHold && performance.now() - lastTouchHeartbeat > 1200) {
     clearAllHolds();
   }
@@ -1034,9 +1241,9 @@ function update(dt) {
 
   const prevX = p.x;
   p.x += p.vx * dt;
-  p.x = Math.max(20, Math.min(WORLD_W - p.w - 20, p.x));
+  p.x = Math.max(20, Math.min(cfg.worldW - p.w - 20, p.x));
 
-  const solids = [...activeBlocks, ...stumps, ...activeBarriers];
+  const solids = [...activeBlocks, ...state.stumps, ...activeBarriers];
   for (const box of solids) {
     const overlapY = p.y + p.h - 8 > box.y && p.y + 8 < box.y + box.h;
     if (!overlapY) continue;
@@ -1084,7 +1291,7 @@ function update(dt) {
     }
   }
 
-  for (const box of [...stumps, ...activeBarriers]) {
+  for (const box of [...state.stumps, ...activeBarriers]) {
     const overlapX = p.x + p.w - 4 > box.x && p.x + 4 < box.x + box.w;
     if (overlapX && p.vy >= 0 && prevBottom <= box.y + 14 && p.y + p.h >= box.y) {
       p.y = box.y - p.h;
@@ -1104,7 +1311,7 @@ function update(dt) {
   if (p.y > H + 10) {
     hurtPlayer();
     if (state.screen === 'play') {
-      const safeSeg = groundSegments.find((seg) => seg.x + seg.w > p.x) || groundSegments[0];
+      const safeSeg = cfg.groundSegments.find((seg) => seg.x + seg.w > p.x) || cfg.groundSegments[0];
       p.x = Math.max(safeSeg.x + 30, Math.min(safeSeg.x + safeSeg.w - 80, p.x));
       p.y = GROUND_Y - 190;
       p.vy = -120;
@@ -1186,18 +1393,19 @@ function update(dt) {
     if (state.popups[i].life <= 0) state.popups.splice(i, 1);
   }
 
-  if (p.x >= WORLD_W - 140) {
+  if (p.x >= cfg.worldW - 140) {
     showFinishScreen();
   }
 
-  const targetCam = Math.max(0, Math.min(WORLD_W - W, p.x - W * 0.34));
+  const targetCam = Math.max(0, Math.min(cfg.worldW - W, p.x - W * 0.34));
   state.camX += (targetCam - state.camX) * Math.min(1, dt * 8);
 }
 
 function drawBackground() {
+  const cfg = LEVELS[currentLevel];
   const sky = ctx.createLinearGradient(0, 0, 0, GROUND_Y);
-  sky.addColorStop(0, '#00b0ff');
-  sky.addColorStop(0.65, '#64d8ff');
+  sky.addColorStop(0, cfg.skyTop);
+  sky.addColorStop(0.65, cfg.skyMid);
   sky.addColorStop(1, '#c5f3ff');
   ctx.fillStyle = sky;
   ctx.fillRect(0, 0, W, GROUND_Y);
@@ -1224,7 +1432,7 @@ function drawBackground() {
     ctx.fill();
   }
 
-  ctx.fillStyle = '#4ba3e3';
+  ctx.fillStyle = currentLevel === 3 ? '#3949ab' : '#4ba3e3';
   for (let i = 0; i < 9; i++) {
     const mx = i * 420 - (state.camX * 0.4) % 420;
     ctx.beginPath();
@@ -1271,7 +1479,8 @@ function drawTree(t) {
 }
 
 function drawGround() {
-  for (const seg of groundSegments) {
+  const segs = LEVELS[currentLevel].groundSegments;
+  for (const seg of segs) {
     const x = seg.x - state.camX;
     if (x + seg.w < 0 || x > W) continue;
 
@@ -1305,7 +1514,7 @@ function drawGround() {
 }
 
 function drawBlocksAndStumps() {
-  for (const s of stumps) {
+  for (const s of state.stumps) {
     const x = s.x - state.camX;
     ctx.fillStyle = '#7b4623';
     ctx.fillRect(x, s.y, s.w, s.h);
@@ -1477,6 +1686,7 @@ function drawMusicNoteGlyph(cx, cy, style, scale = 1) {
 }
 
 function drawNotesAndEnemies() {
+  const cfg = LEVELS[currentLevel];
   const pulse = Math.sin(performance.now() * 0.008) * 3;
   for (const n of state.worldNotes) {
     if (n.taken) continue;
@@ -1530,7 +1740,7 @@ function drawNotesAndEnemies() {
     ctx.stroke();
   }
 
-  const fx = WORLD_W - 105 - state.camX;
+  const fx = cfg.worldW - 105 - state.camX;
   ctx.fillStyle = '#8d5524';
   ctx.fillRect(fx + 14, GROUND_Y - 58, 6, 58);
   ctx.fillStyle = '#d7a86e';
