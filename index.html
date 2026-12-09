@@ -12,7 +12,7 @@ html,body{
   width:100%;
   height:100dvh;
   overflow:hidden;
-  background:#142230;
+  background:#111b27;
   font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
   display:flex;
   align-items:center;
@@ -26,7 +26,7 @@ html,body{
   max-height:576px;
   aspect-ratio:16/9;
   overflow:hidden;
-  box-shadow:0 12px 36px rgba(0,0,0,.45);
+  box-shadow:0 14px 40px rgba(0,0,0,.5);
 }
 @media (max-aspect-ratio:16/9){
   .game-shell{
@@ -56,12 +56,12 @@ canvas{
 .hud-left,.hud-right{
   display:flex;
   align-items:center;
-  gap:10px;
+  gap:8px;
 }
 .hearts{
   display:flex;
-  gap:4px;
-  font-size:24px;
+  gap:3px;
+  font-size:22px;
   filter:drop-shadow(0 2px 3px rgba(0,0,0,.45));
 }
 .pill{
@@ -74,20 +74,25 @@ canvas{
   padding:3px 12px;
   color:#fff;
   font-weight:900;
-  font-size:16px;
+  font-size:15px;
   text-shadow:0 2px 0 rgba(0,0,0,.35);
   box-shadow:0 3px 8px rgba(0,0,0,.28);
 }
+.pill.notes{
+  background:linear-gradient(#ffd54f,#f57c00);
+  color:#2b1600;
+  text-shadow:none;
+}
 .icon-btn{
   pointer-events:auto;
-  width:42px;
-  height:42px;
+  width:40px;
+  height:40px;
   border-radius:50%;
   border:2px solid #fff;
   background:linear-gradient(#ffd54f,#ffa000);
   color:#3a2200;
   font-weight:900;
-  font-size:18px;
+  font-size:16px;
   display:flex;
   align-items:center;
   justify-content:center;
@@ -110,7 +115,7 @@ canvas{
   width:46px;
   height:46px;
   border-radius:50%;
-  border:2px solid rgba(255,255,255,.78);
+  border:2px solid rgba(255,255,255,.82);
   background:rgba(255,255,255,.22);
   backdrop-filter:blur(2px);
   color:#fff;
@@ -123,7 +128,7 @@ canvas{
   text-shadow:0 1px 3px rgba(0,0,0,.5);
 }
 .dir-btn.active,.dir-btn:active{
-  background:rgba(255,193,7,.55);
+  background:rgba(255,193,7,.58);
   transform:scale(.95);
 }
 #btnLeft{left:0;top:45px}
@@ -141,7 +146,7 @@ canvas{
 }
 .act-btn{
   border-radius:50%;
-  border:2px solid rgba(255,255,255,.82);
+  border:2px solid rgba(255,255,255,.85);
   background:rgba(255,255,255,.24);
   backdrop-filter:blur(2px);
   color:#fff;
@@ -153,17 +158,16 @@ canvas{
   text-shadow:0 1px 3px rgba(0,0,0,.55);
 }
 .act-btn.active,.act-btn:active{
-  background:rgba(255,193,7,.6);
+  background:rgba(255,193,7,.62);
   transform:scale(.95);
 }
 #btnAtk{width:46px;height:46px;font-size:18px;margin-bottom:4px}
 #btnJump{width:64px;height:64px;font-size:13px;letter-spacing:.5px}
 
-/* Оверлеи паузы / финиша / поражения */
+/* Обложка при входе и оверлеи */
 .overlay{
   position:absolute;
   inset:0;
-  background:rgba(10,18,32,.72);
   display:none;
   flex-direction:column;
   align-items:center;
@@ -174,18 +178,85 @@ canvas{
   z-index:12;
 }
 .overlay.show{display:flex}
-.overlay h2{margin:0 0 8px;font-size:28px}
-.overlay p{margin:0 0 16px;font-size:15px;opacity:.9}
-.primary-btn{
-  border:0;
-  border-radius:14px;
-  padding:11px 24px;
-  background:linear-gradient(#ffb300,#fb8c00);
-  color:#fff;
-  font-size:16px;
+
+.overlay.cover-mode{
+  background:
+    linear-gradient(180deg, rgba(16,32,54,0.45) 0%, rgba(16,32,54,0.25) 45%, rgba(16,24,38,0.78) 100%),
+    radial-gradient(circle at 50% 35%, #64b5f6 0%, #1e88e5 55%, #1565c0 100%);
+}
+.overlay.modal-mode{
+  background:rgba(10,18,32,.78);
+}
+
+.cover-badge{
+  font-size:13px;
   font-weight:800;
+  letter-spacing:1.2px;
+  text-transform:uppercase;
+  color:#ffe082;
+  background:rgba(0,0,0,.35);
+  border:1px solid rgba(255,224,130,.45);
+  padding:4px 12px;
+  border-radius:999px;
+  margin-bottom:8px;
+}
+.cover-title{
+  margin:0;
+  font-size:clamp(30px,5.2vw,48px);
+  font-weight:900;
+  line-height:1.05;
+  color:#ffd54f;
+  text-shadow:0 4px 0 #7a3e00, 0 8px 20px rgba(0,0,0,.55);
+}
+.cover-sub{
+  margin:6px 0 12px;
+  padding:4px 16px;
+  background:linear-gradient(90deg,transparent,rgba(255,213,79,.22),transparent);
+  border-top:1px solid rgba(255,255,255,.3);
+  border-bottom:1px solid rgba(255,255,255,.3);
+  font-size:15px;
+  font-weight:800;
+  letter-spacing:2px;
+  color:#fff8e1;
+}
+.cover-quest{
+  max-width:520px;
+  margin:0 0 18px;
+  font-size:clamp(15px,2.3vw,19px);
+  font-weight:700;
+  line-height:1.35;
+  color:#ffffff;
+  text-shadow:0 2px 6px rgba(0,0,0,.65);
+}
+.cover-art{
+  width:116px;
+  height:116px;
+  margin-bottom:14px;
+  filter:drop-shadow(0 8px 16px rgba(0,0,0,.45));
+}
+.primary-btn{
+  border:2px solid #fff3c4;
+  border-radius:16px;
+  padding:12px 30px;
+  background:linear-gradient(#ffca28,#f57c00);
+  color:#fff;
+  font-size:17px;
+  font-weight:900;
   cursor:pointer;
-  box-shadow:0 4px 12px rgba(0,0,0,.35);
+  text-shadow:0 2px 0 rgba(0,0,0,.35);
+  box-shadow:0 6px 16px rgba(0,0,0,.4);
+}
+.primary-btn:active{transform:scale(.96)}
+.secondary-btn{
+  margin-top:10px;
+  border:1px solid rgba(255,255,255,.45);
+  border-radius:12px;
+  padding:8px 18px;
+  background:rgba(255,255,255,.14);
+  color:#fff;
+  font-size:13px;
+  font-weight:700;
+  cursor:pointer;
 }
 </style>
 </head>
@@ -197,9 +268,10 @@ canvas{
     <div class="hud-left">
       <div class="hearts" id="hearts">❤️❤️❤️</div>
       <div class="pill">⏱ <span id="timerVal">292</span></div>
-      <div class="pill">🪙 <span id="coinsVal">0</span></div>
+      <div class="pill notes">♪ <span id="notesVal">0 / 12</span></div>
     </div>
     <div class="hud-right">
+      <button class="icon-btn" id="btnReplayMusic" title="Сыграть на скрипке">🎻</button>
       <button class="icon-btn" id="btnPause" title="Пауза">❚❚</button>
     </div>
   </div>
@@ -215,17 +287,32 @@ canvas{
     <button class="act-btn" id="btnJump" title="Прыжок">JUMP</button>
   </div>
 
-  <div class="overlay" id="overlay">
-    <h2 id="ovTitle">Пауза</h2>
-    <p id="ovDesc">Нажми продолжить, чтобы вернуться в приключение</p>
-    <button class="primary-btn" id="ovBtn">Продолжить</button>
+  <!-- Обложка при входе в игру -->
+  <div class="overlay cover-mode show" id="overlay">
+    <div class="cover-badge">Музыкальное приключение</div>
+    <h1 class="cover-title">АРКАША</h1>
+    <div class="cover-sub">ПРИКЛЮЧЕНИЕ</div>
+    <svg class="cover-art" viewBox="0 0 140 140" xmlns="http://www.w3.org/2000/svg">
+      <!-- Скрипка и смычок на обложке -->
+      <ellipse cx="78" cy="76" rx="28" ry="20" transform="rotate(-28 78 76)" fill="#c66b27" stroke="#4d2409" stroke-width="3"/>
+      <ellipse cx="64" cy="83" rx="19" ry="15" transform="rotate(-28 64 83)" fill="#d97b32" stroke="#4d2409" stroke-width="3"/>
+      <rect x="28" y="88" width="42" height="7" rx="3" transform="rotate(-28 28 88)" fill="#5c2d0e" stroke="#2d1405" stroke-width="2"/>
+      <line x1="22" y1="54" x2="116" y2="104" stroke="#f5deb3" stroke-width="3" stroke-linecap="round"/>
+      <text x="102" y="42" font-size="24" fill="#ffd54f">♪</text>
+      <text x="20" y="46" font-size="20" fill="#fff59d">♫</text>
+    </svg>
+    <p class="cover-quest" id="ovDesc">
+      Пройди препятствия и собери все ноты, чтобы Аркаша смог сыграть на скрипке!
+    </p>
+    <button class="primary-btn" id="ovBtn">Начать приключение</button>
+    <button class="secondary-btn" id="ovExtraBtn" style="display:none">Сыграть мелодию ещё раз</button>
   </div>
 </div>
 
 <script>
 const HERO_PHOTO_CANDIDATES = [
+  './85344828-310F-4175-AB43-D2FBC4763072.png',
   './4A5796F3-AB22-4D89-A3C0-51FAF7408C54.png',
-  './arkasha-hero.png',
   './arkasha.png'
 ];
 
@@ -237,11 +324,11 @@ const GROUND_Y = 420;
 
 const heartsEl = document.getElementById('hearts');
 const timerEl = document.getElementById('timerVal');
-const coinsEl = document.getElementById('coinsVal');
+const notesEl = document.getElementById('notesVal');
 const overlay = document.getElementById('overlay');
-const ovTitle = document.getElementById('ovTitle');
 const ovDesc = document.getElementById('ovDesc');
 const ovBtn = document.getElementById('ovBtn');
+const ovExtraBtn = document.getElementById('ovExtraBtn');
 
 let customFaceImg = null;
 function loadCustomHeroSprite(idx = 0) {
@@ -249,7 +336,6 @@ function loadCustomHeroSprite(idx = 0) {
   const img = new Image();
   img.crossOrigin = 'anonymous';
   img.onload = () => {
-    // Вырезаем верхнюю часть с лицом и волосами (как на 3-й картинке)
     const cw = img.naturalWidth;
     const ch = img.naturalHeight;
     const sx = Math.floor(cw * 0.34);
@@ -269,7 +355,7 @@ function loadCustomHeroSprite(idx = 0) {
 }
 loadCustomHeroSprite();
 
-// Звуки Web Audio API
+// Звуки и скрипичная мелодия через Web Audio API
 let audioCtx = null;
 function getAudio() {
   if (!audioCtx) {
@@ -279,6 +365,7 @@ function getAudio() {
   if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
   return audioCtx;
 }
+
 function beep(freq, dur, type = 'sine', vol = 0.12) {
   const ac = getAudio();
   if (!ac) return;
@@ -295,7 +382,80 @@ function beep(freq, dur, type = 'sine', vol = 0.12) {
   osc.stop(now + dur);
 }
 
-// Уровень приключения (протяжённость 3200px)
+// Звук отдельной собранной ноты
+const NOTE_SCALE = [261.63, 293.66, 329.63, 349.23, 392.00, 440.00, 493.88, 523.25, 587.33, 659.25, 698.46, 783.99];
+function playNoteSound(index) {
+  const ac = getAudio();
+  if (!ac) return;
+  const freq = NOTE_SCALE[index % NOTE_SCALE.length];
+  const now = ac.currentTime;
+  const osc = ac.createOscillator();
+  const vibrato = ac.createOscillator();
+  const vibGain = ac.createGain();
+  const gain = ac.createGain();
+
+  osc.type = 'sawtooth';
+  osc.frequency.setValueAtTime(freq, now);
+
+  vibrato.type = 'sine';
+  vibrato.frequency.setValueAtTime(5.5, now);
+  vibGain.gain.setValueAtTime(5, now);
+  vibrato.connect(vibGain);
+  vibGain.connect(osc.frequency);
+
+  const filter = ac.createBiquadFilter();
+  filter.type = 'lowpass';
+  filter.frequency.setValueAtTime(1900, now);
+
+  gain.gain.setValueAtTime(0.001, now);
+  gain.gain.linearRampToValueAtTime(0.14, now + 0.04);
+  gain.gain.exponentialRampToValueAtTime(0.001, now + 0.34);
+
+  osc.connect(filter);
+  filter.connect(gain);
+  gain.connect(ac.destination);
+
+  vibrato.start(now);
+  osc.start(now);
+  vibrato.stop(now + 0.35);
+  osc.stop(now + 0.35);
+}
+
+// Мелодия на скрипке в финале (количество звуков зависит от собранных нот)
+function playViolinMelody(notesCollected, totalNotes) {
+  const ac = getAudio();
+  if (!ac) return;
+  const melody = [392.00, 440.00, 493.88, 523.25, 587.33, 523.25, 493.88, 440.00, 392.00, 523.25, 659.25, 783.99];
+  const count = Math.max(3, Math.min(melody.length, notesCollected || 3));
+  const step = notesCollected >= totalNotes ? 0.24 : 0.32;
+
+  for (let i = 0; i < count; i++) {
+    const start = ac.currentTime + i * step;
+    const dur = i === count - 1 ? 0.55 : step * 0.92;
+    const osc = ac.createOscillator();
+    const filter = ac.createBiquadFilter();
+    const gain = ac.createGain();
+
+    osc.type = 'sawtooth';
+    osc.frequency.setValueAtTime(melody[i], start);
+
+    filter.type = 'lowpass';
+    filter.frequency.setValueAtTime(1750, start);
+
+    gain.gain.setValueAtTime(0.001, start);
+    gain.gain.linearRampToValueAtTime(0.13, start + 0.05);
+    gain.gain.exponentialRampToValueAtTime(0.001, start + dur);
+
+    osc.connect(filter);
+    filter.connect(gain);
+    gain.connect(ac.destination);
+
+    osc.start(start);
+    osc.stop(start + dur + 0.02);
+  }
+}
+
+// Мир приключения
 const WORLD_W = 3200;
 
 const groundSegments = [
@@ -306,25 +466,22 @@ const groundSegments = [
 ];
 
 const blocks = [
-  // Первая группа блоков с золотыми монетками как на 2-м скриншоте
-  { x: 430, y: 274, w: 46, h: 46, type: 'stone', hasCoin: false },
-  { x: 476, y: 274, w: 46, h: 46, type: 'coin', hasCoin: true },
-  { x: 522, y: 274, w: 46, h: 46, type: 'stone', hasCoin: false },
-  { x: 568, y: 274, w: 46, h: 46, type: 'coin', hasCoin: true },
-  { x: 614, y: 274, w: 46, h: 46, type: 'stone', hasCoin: false },
-  { x: 522, y: 184, w: 46, h: 46, type: 'coin', hasCoin: true },
+  { x: 430, y: 274, w: 46, h: 46, type: 'stone', hasNote: false },
+  { x: 476, y: 274, w: 46, h: 46, type: 'noteBlock', hasNote: true },
+  { x: 522, y: 274, w: 46, h: 46, type: 'stone', hasNote: false },
+  { x: 568, y: 274, w: 46, h: 46, type: 'noteBlock', hasNote: true },
+  { x: 614, y: 274, w: 46, h: 46, type: 'stone', hasNote: false },
+  { x: 522, y: 184, w: 46, h: 46, type: 'noteBlock', hasNote: true },
 
-  // Блоки у второго участка
-  { x: 1120, y: 274, w: 46, h: 46, type: 'coin', hasCoin: true },
-  { x: 1166, y: 274, w: 46, h: 46, type: 'stone', hasCoin: false },
-  { x: 1212, y: 274, w: 46, h: 46, type: 'coin', hasCoin: true },
+  { x: 1120, y: 274, w: 46, h: 46, type: 'noteBlock', hasNote: true },
+  { x: 1166, y: 274, w: 46, h: 46, type: 'stone', hasNote: false },
+  { x: 1212, y: 274, w: 46, h: 46, type: 'noteBlock', hasNote: true },
 
-  // Верхняя линия блоков перед финишем
-  { x: 1860, y: 260, w: 46, h: 46, type: 'stone', hasCoin: false },
-  { x: 1906, y: 260, w: 46, h: 46, type: 'coin', hasCoin: true },
-  { x: 1952, y: 260, w: 46, h: 46, type: 'coin', hasCoin: true },
-  { x: 1998, y: 260, w: 46, h: 46, type: 'stone', hasCoin: false },
-  { x: 1929, y: 170, w: 46, h: 46, type: 'coin', hasCoin: true }
+  { x: 1860, y: 260, w: 46, h: 46, type: 'stone', hasNote: false },
+  { x: 1906, y: 260, w: 46, h: 46, type: 'noteBlock', hasNote: true },
+  { x: 1952, y: 260, w: 46, h: 46, type: 'noteBlock', hasNote: true },
+  { x: 1998, y: 260, w: 46, h: 46, type: 'stone', hasNote: false },
+  { x: 1929, y: 170, w: 46, h: 46, type: 'noteBlock', hasNote: true }
 ];
 
 const stumps = [
@@ -343,22 +500,24 @@ const trees = [
 
 const bushes = [345, 1060, 1660, 2320, 2740];
 
-function createInitialCoins() {
+function createInitialNotes() {
   return [
-    { x: 375, y: 315, r: 16, taken: false },
-    { x: 418, y: 315, r: 16, taken: false },
-    { x: 461, y: 315, r: 16, taken: false },
-    { x: 850, y: 225, r: 16, taken: false },
-    { x: 894, y: 225, r: 16, taken: false },
-    { x: 938, y: 225, r: 16, taken: false },
-    { x: 1460, y: 255, r: 16, taken: false },
-    { x: 1504, y: 255, r: 16, taken: false },
-    { x: 2270, y: 255, r: 16, taken: false },
-    { x: 2314, y: 255, r: 16, taken: false },
-    { x: 2820, y: 350, r: 16, taken: false },
-    { x: 2865, y: 350, r: 16, taken: false }
+    { x: 375, y: 315, r: 17, taken: false, kind: '♪' },
+    { x: 418, y: 315, r: 17, taken: false, kind: '♫' },
+    { x: 461, y: 315, r: 17, taken: false, kind: '♪' },
+    { x: 850, y: 225, r: 17, taken: false, kind: '♫' },
+    { x: 894, y: 225, r: 17, taken: false, kind: '♪' },
+    { x: 938, y: 225, r: 17, taken: false, kind: '♫' },
+    { x: 1460, y: 255, r: 17, taken: false, kind: '♪' },
+    { x: 1504, y: 255, r: 17, taken: false, kind: '♫' },
+    { x: 2270, y: 255, r: 17, taken: false, kind: '♪' },
+    { x: 2314, y: 255, r: 17, taken: false, kind: '♫' },
+    { x: 2820, y: 350, r: 17, taken: false, kind: '♪' },
+    { x: 2865, y: 350, r: 17, taken: false, kind: '♫' }
   ];
 }
+
+const TOTAL_NOTES = createInitialNotes().length;
 
 function createInitialEnemies() {
   return [
@@ -370,14 +529,15 @@ function createInitialEnemies() {
 }
 
 let state = {
-  paused: false,
-  mode: 'play', // play | win | gameover
+  screen: 'cover', // cover | play | pause | finish | gameover
   lives: 3,
-  coins: 0,
+  notes: 0,
   timeLeft: 292,
   timeAcc: 0,
   camX: 0,
   invuln: 0,
+  playingViolin: false,
+  violinTimer: 0,
   player: {
     x: 210,
     y: GROUND_Y - 88,
@@ -393,23 +553,24 @@ let state = {
   },
   projectiles: [],
   popups: [],
-  worldCoins: createInitialCoins(),
+  worldNotes: createInitialNotes(),
   enemies: createInitialEnemies()
 };
 
-function resetGame() {
+function resetRun(startPlaying = true) {
   blocks.forEach((b) => {
-    if (b.type === 'coin') b.hasCoin = true;
+    if (b.type === 'noteBlock') b.hasNote = true;
   });
   state = {
-    paused: false,
-    mode: 'play',
+    screen: startPlaying ? 'play' : 'cover',
     lives: 3,
-    coins: 0,
+    notes: 0,
     timeLeft: 292,
     timeAcc: 0,
     camX: 0,
     invuln: 0,
+    playingViolin: false,
+    violinTimer: 0,
     player: {
       x: 210,
       y: GROUND_Y - 88,
@@ -425,20 +586,26 @@ function resetGame() {
     },
     projectiles: [],
     popups: [],
-    worldCoins: createInitialCoins(),
+    worldNotes: createInitialNotes(),
     enemies: createInitialEnemies()
   };
-  overlay.classList.remove('show');
+  ovExtraBtn.style.display = 'none';
+  if (startPlaying) {
+    overlay.classList.remove('show');
+  } else {
+    overlay.className = 'overlay cover-mode show';
+    ovDesc.textContent = 'Пройди препятствия и собери все ноты, чтобы Аркаша смог сыграть на скрипке!';
+    ovBtn.textContent = 'Начать приключение';
+  }
   updateHud();
 }
 
 function updateHud() {
   heartsEl.textContent = '❤️'.repeat(Math.max(0, state.lives)) || '🖤';
   timerEl.textContent = String(Math.max(0, Math.ceil(state.timeLeft)));
-  coinsEl.textContent = String(state.coins);
+  notesEl.textContent = `${state.notes} / ${TOTAL_NOTES}`;
 }
 
-// Управление
 const input = { left: false, right: false, down: false, jumpPressed: false, atkPressed: false };
 
 function bindHoldButton(id, key) {
@@ -504,59 +671,101 @@ window.addEventListener('keyup', (e) => {
 });
 
 function togglePause() {
-  if (state.mode !== 'play') return;
-  state.paused = !state.paused;
-  if (state.paused) {
-    ovTitle.textContent = 'Пауза';
-    ovDesc.textContent = 'Игра поставлена на паузу';
+  if (state.screen === 'play') {
+    state.screen = 'pause';
+    overlay.className = 'overlay modal-mode show';
+    ovDesc.textContent = 'Игра на паузе. Продолжай путь и собирай ноты для скрипки!';
     ovBtn.textContent = 'Продолжить';
-    overlay.classList.add('show');
-  } else {
+    ovExtraBtn.style.display = 'none';
+  } else if (state.screen === 'pause') {
+    state.screen = 'play';
     overlay.classList.remove('show');
   }
 }
 
 document.getElementById('btnPause').addEventListener('click', togglePause);
+
+document.getElementById('btnReplayMusic').addEventListener('click', () => {
+  getAudio();
+  state.playingViolin = true;
+  state.violinTimer = 2.6;
+  playViolinMelody(state.notes, TOTAL_NOTES);
+  state.popups.push({
+    x: state.player.x + state.player.w / 2,
+    y: state.player.y - 24,
+    text: '♪ ♫ ♪',
+    life: 1.2
+  });
+});
+
 ovBtn.addEventListener('click', () => {
-  if (state.mode !== 'play') {
-    resetGame();
-  } else {
+  getAudio();
+  if (state.screen === 'cover' || state.screen === 'finish' || state.screen === 'gameover') {
+    resetRun(true);
+  } else if (state.screen === 'pause') {
     togglePause();
   }
 });
 
-function showEndScreen(title, desc) {
-  ovTitle.textContent = title;
-  ovDesc.textContent = desc;
-  ovBtn.textContent = 'Играть снова';
-  overlay.classList.add('show');
+ovExtraBtn.addEventListener('click', () => {
+  getAudio();
+  state.playingViolin = true;
+  state.violinTimer = 2.8;
+  playViolinMelody(state.notes, TOTAL_NOTES);
+});
+
+function showFinishScreen() {
+  state.screen = 'finish';
+  state.playingViolin = true;
+  state.violinTimer = 3.2;
+  playViolinMelody(state.notes, TOTAL_NOTES);
+
+  overlay.className = 'overlay modal-mode show';
+  if (state.notes >= TOTAL_NOTES) {
+    ovDesc.textContent = `Все ${TOTAL_NOTES} нот собраны! Аркаша играет полную мелодию на скрипке!`;
+  } else {
+    ovDesc.textContent = `Путь пройден! Собрано нот: ${state.notes} из ${TOTAL_NOTES}. Аркаша играет на скрипке!`;
+  }
+  ovBtn.textContent = 'Сыграть ещё раз';
+  ovExtraBtn.style.display = 'inline-block';
+}
+
+function showGameOverScreen(reason) {
+  state.screen = 'gameover';
+  overlay.className = 'overlay modal-mode show';
+  ovDesc.textContent = `${reason} Собрано нот: ${state.notes} из ${TOTAL_NOTES}. Попробуй снова!`;
+  ovBtn.textContent = 'Начать заново';
+  ovExtraBtn.style.display = 'none';
 }
 
 function hurtPlayer() {
-  if (state.invuln > 0 || state.mode !== 'play') return;
+  if (state.invuln > 0 || state.screen !== 'play') return;
   state.lives -= 1;
   state.invuln = 1.4;
   beep(170, 0.24, 'sawtooth', 0.14);
   updateHud();
   if (state.lives <= 0) {
-    state.mode = 'gameover';
-    showEndScreen('Игра окончена', `Собрано монет: ${state.coins}. Попробуй пройти уровень ещё раз!`);
+    showGameOverScreen('Закончились сердца.');
   } else {
-    const p = state.player;
-    p.vy = -340;
+    state.player.vy = -340;
   }
 }
 
-function addCoin(x, y) {
-  state.coins += 1;
-  beep(880, 0.09, 'sine', 0.11);
-  state.popups.push({ x, y, text: '+1', life: 0.7 });
+function collectNote(x, y, symbol = '♪') {
+  const idx = state.notes;
+  state.notes += 1;
+  playNoteSound(idx);
+  state.popups.push({ x, y, text: symbol, life: 0.8 });
   updateHud();
 }
 
-// Физика и логика
 function update(dt) {
-  if (state.paused || state.mode !== 'play') return;
+  if (state.playingViolin) {
+    state.violinTimer -= dt;
+    if (state.violinTimer <= 0) state.playingViolin = false;
+  }
+
+  if (state.screen !== 'play') return;
 
   state.timeAcc += dt;
   if (state.timeAcc >= 1) {
@@ -564,8 +773,7 @@ function update(dt) {
     state.timeLeft = Math.max(0, state.timeLeft - 1);
     updateHud();
     if (state.timeLeft <= 0) {
-      state.mode = 'gameover';
-      showEndScreen('Время вышло', 'Попробуй пройти приключение быстрее!');
+      showGameOverScreen('Время вышло.');
       return;
     }
   }
@@ -623,30 +831,26 @@ function update(dt) {
 
   p.onGround = false;
 
-  // Столкновение с блоками
   for (const b of blocks) {
     const overlapX = p.x + p.w > b.x + 4 && p.x < b.x + b.w - 4;
     if (!overlapX) continue;
 
-    // Приземление сверху на блок
     if (p.vy >= 0 && prevBottom <= b.y + 12 && p.y + p.h >= b.y) {
       p.y = b.y - p.h;
       p.vy = 0;
       p.onGround = true;
     } else if (p.vy < 0 && p.y <= b.y + b.h && p.y + p.h > b.y + b.h) {
-      // Удар головой снизу по блоку
       p.y = b.y + b.h;
       p.vy = 40;
-      if (b.hasCoin) {
-        b.hasCoin = false;
-        addCoin(b.x + b.w / 2, b.y - 10);
+      if (b.hasNote) {
+        b.hasNote = false;
+        collectNote(b.x + b.w / 2, b.y - 12, '♪');
       } else {
         beep(210, 0.06, 'triangle', 0.08);
       }
     }
   }
 
-  // Столкновение с пеньками
   for (const s of stumps) {
     const overlapX = p.x + p.w > s.x + 4 && p.x < s.x + s.w - 4;
     if (overlapX && p.vy >= 0 && prevBottom <= s.y + 14 && p.y + p.h >= s.y) {
@@ -656,7 +860,6 @@ function update(dt) {
     }
   }
 
-  // Земля и пропасти
   if (p.y + p.h >= GROUND_Y) {
     const overGround = groundSegments.some(
       (seg) => p.x + p.w * 0.7 > seg.x && p.x + p.w * 0.3 < seg.x + seg.w
@@ -668,10 +871,9 @@ function update(dt) {
     }
   }
 
-  // Падение в пропасть
   if (p.y > H + 40) {
     hurtPlayer();
-    if (state.mode === 'play') {
+    if (state.screen === 'play') {
       const safeSeg = groundSegments.find((seg) => seg.x + seg.w > p.x) || groundSegments[0];
       p.x = Math.max(safeSeg.x + 24, Math.min(safeSeg.x + safeSeg.w - 70, p.x));
       p.y = GROUND_Y - 170;
@@ -679,18 +881,16 @@ function update(dt) {
     }
   }
 
-  // Сбор монет
-  for (const c of state.worldCoins) {
-    if (c.taken) continue;
-    const dx = (p.x + p.w / 2) - c.x;
-    const dy = (p.y + p.h / 2) - c.y;
-    if (Math.hypot(dx, dy) < c.r + 28) {
-      c.taken = true;
-      addCoin(c.x, c.y);
+  for (const n of state.worldNotes) {
+    if (n.taken) continue;
+    const dx = (p.x + p.w / 2) - n.x;
+    const dy = (p.y + p.h / 2) - n.y;
+    if (Math.hypot(dx, dy) < n.r + 28) {
+      n.taken = true;
+      collectNote(n.x, n.y, n.kind);
     }
   }
 
-  // Снаряды
   for (let i = state.projectiles.length - 1; i >= 0; i--) {
     const pr = state.projectiles[i];
     pr.x += pr.vx * dt;
@@ -704,13 +904,12 @@ function update(dt) {
       if (pr.x + pr.r > en.x && pr.x - pr.r < en.x + en.w && pr.y + pr.r > en.y && pr.y - pr.r < en.y + en.h) {
         en.alive = false;
         state.projectiles.splice(i, 1);
-        addCoin(en.x + en.w / 2, en.y - 8);
+        beep(320, 0.1, 'square', 0.09);
         break;
       }
     }
   }
 
-  // Враги
   for (const en of state.enemies) {
     if (!en.alive) continue;
     en.x += en.vx * dt;
@@ -729,35 +928,29 @@ function update(dt) {
       if (stomping) {
         en.alive = false;
         p.vy = -420;
-        addCoin(en.x + en.w / 2, en.y - 8);
+        beep(480, 0.1, 'triangle', 0.1);
       } else {
         hurtPlayer();
       }
     }
   }
 
-  // Всплывающие тексты
   for (let i = state.popups.length - 1; i >= 0; i--) {
     state.popups[i].y -= 36 * dt;
     state.popups[i].life -= dt;
     if (state.popups[i].life <= 0) state.popups.splice(i, 1);
   }
 
-  // Флаг финиша на правом краю уровня
+  // Сцена со скрипкой на финише
   if (p.x >= WORLD_W - 140) {
-    state.mode = 'win';
-    beep(660, 0.14, 'triangle', 0.12);
-    showEndScreen('Победа!', `Уровень пройден! Собрано монет: ${state.coins}`);
+    showFinishScreen();
   }
 
-  // Камера
   const targetCam = Math.max(0, Math.min(WORLD_W - W, p.x - W * 0.34));
   state.camX += (targetCam - state.camX) * Math.min(1, dt * 8);
 }
 
-// Отрисовка
 function drawBackground() {
-  // Небо
   const sky = ctx.createLinearGradient(0, 0, 0, GROUND_Y);
   sky.addColorStop(0, '#00b0ff');
   sky.addColorStop(0.65, '#64d8ff');
@@ -765,7 +958,6 @@ function drawBackground() {
   ctx.fillStyle = sky;
   ctx.fillRect(0, 0, W, GROUND_Y);
 
-  // Вода в пропастях
   ctx.fillStyle = '#19b5fe';
   ctx.fillRect(0, GROUND_Y - 12, W, H - GROUND_Y + 12);
   ctx.fillStyle = '#80d8ff';
@@ -776,7 +968,6 @@ function drawBackground() {
     ctx.fill();
   }
 
-  // Облака (параллакс)
   ctx.fillStyle = 'rgba(255,255,255,0.92)';
   for (let i = 0; i < 12; i++) {
     const cx = i * 290 - (state.camX * 0.25) % 290;
@@ -789,7 +980,6 @@ function drawBackground() {
     ctx.fill();
   }
 
-  // Горы на заднем плане
   ctx.fillStyle = '#4ba3e3';
   for (let i = 0; i < 9; i++) {
     const mx = i * 420 - (state.camX * 0.4) % 420;
@@ -811,7 +1001,6 @@ function drawTree(t) {
   ctx.translate(tx, GROUND_Y);
   ctx.scale(s, s);
 
-  // Ствол
   ctx.fillStyle = '#794826';
   ctx.beginPath();
   ctx.moveTo(-16, 0);
@@ -821,7 +1010,6 @@ function drawTree(t) {
   ctx.closePath();
   ctx.fill();
 
-  // Крона
   ctx.fillStyle = t.pink ? '#e91e63' : '#43a047';
   ctx.beginPath();
   ctx.arc(-28, -155, 46, 0, Math.PI * 2);
@@ -843,11 +1031,9 @@ function drawGround() {
     const x = seg.x - state.camX;
     if (x + seg.w < 0 || x > W) continue;
 
-    // Земля
     ctx.fillStyle = '#9e472a';
     ctx.fillRect(x, GROUND_Y + 16, seg.w, H - GROUND_Y);
 
-    // Вертикальные доски/слои земли
     ctx.strokeStyle = '#6e2c16';
     ctx.lineWidth = 2;
     for (let px = x + 28; px < x + seg.w; px += 28) {
@@ -857,7 +1043,6 @@ function drawGround() {
       ctx.stroke();
     }
 
-    // Зелёная трава сверху
     ctx.fillStyle = '#8bc34a';
     ctx.fillRect(x, GROUND_Y, seg.w, 18);
     ctx.fillStyle = '#aed581';
@@ -889,19 +1074,18 @@ function drawBlocksAndStumps() {
 
   for (const b of blocks) {
     const x = b.x - state.camX;
-    if (b.type === 'coin' && b.hasCoin) {
-      // Золотой блок с монеткой
+    if (b.type === 'noteBlock' && b.hasNote) {
       ctx.fillStyle = '#ffca28';
       ctx.fillRect(x, b.y, b.w, b.h);
       ctx.strokeStyle = '#b26a00';
       ctx.lineWidth = 2.5;
       ctx.strokeRect(x + 1, b.y + 1, b.w - 2, b.h - 2);
-      ctx.fillStyle = '#ffe082';
-      ctx.beginPath();
-      ctx.arc(x + b.w / 2, b.y + b.h / 2, 11, 0, Math.PI * 2);
-      ctx.fill();
+      ctx.fillStyle = '#5d2f00';
+      ctx.font = '900 22px system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('♪', x + b.w / 2, b.y + b.h / 2 + 1);
     } else {
-      // Каменный блок
       ctx.fillStyle = '#9c785c';
       ctx.fillRect(x, b.y, b.w, b.h);
       ctx.strokeStyle = '#5d432e';
@@ -917,22 +1101,31 @@ function drawBlocksAndStumps() {
   }
 }
 
-function drawCoinsAndEnemies() {
-  const pulse = Math.sin(performance.now() * 0.008) * 2;
-  for (const c of state.worldCoins) {
-    if (c.taken) continue;
-    const x = c.x - state.camX;
+function drawNotesAndEnemies() {
+  const pulse = Math.sin(performance.now() * 0.008) * 3;
+  for (const n of state.worldNotes) {
+    if (n.taken) continue;
+    const x = n.x - state.camX;
+    const y = n.y + pulse * 0.5;
+
+    ctx.fillStyle = 'rgba(255, 224, 130, 0.35)';
+    ctx.beginPath();
+    ctx.arc(x, y, n.r + 4, 0, Math.PI * 2);
+    ctx.fill();
+
     ctx.fillStyle = '#ffd54f';
     ctx.beginPath();
-    ctx.arc(x, c.y + pulse * 0.5, c.r, 0, Math.PI * 2);
+    ctx.arc(x, y, n.r, 0, Math.PI * 2);
     ctx.fill();
-    ctx.strokeStyle = '#e68a00';
+    ctx.strokeStyle = '#e65100';
     ctx.lineWidth = 2.5;
     ctx.stroke();
-    ctx.fillStyle = '#fff8e1';
-    ctx.beginPath();
-    ctx.arc(x - 4, c.y - 4 + pulse * 0.5, 4, 0, Math.PI * 2);
-    ctx.fill();
+
+    ctx.fillStyle = '#4e2600';
+    ctx.font = '900 18px system-ui, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(n.kind, x, y + 1);
   }
 
   for (const en of state.enemies) {
@@ -940,12 +1133,10 @@ function drawCoinsAndEnemies() {
     const x = en.x - state.camX;
     const y = en.y;
 
-    // Ножки
     ctx.fillStyle = '#4e342e';
     ctx.fillRect(x + 8, y + en.h - 8, 8, 8);
     ctx.fillRect(x + en.w - 16, y + en.h - 8, 8, 8);
 
-    // Шляпка врага
     ctx.fillStyle = '#b7532a';
     ctx.beginPath();
     ctx.moveTo(x, y + en.h - 6);
@@ -953,7 +1144,6 @@ function drawCoinsAndEnemies() {
     ctx.closePath();
     ctx.fill();
 
-    // Злые глаза
     ctx.fillStyle = '#fff';
     ctx.beginPath();
     ctx.arc(x + 14, y + en.h - 14, 5, 0, Math.PI * 2);
@@ -966,10 +1156,9 @@ function drawCoinsAndEnemies() {
     ctx.fill();
   }
 
-  // Снаряды
   for (const pr of state.projectiles) {
     const x = pr.x - state.camX;
-    ctx.fillStyle = '#4fc3f7';
+    ctx.fillStyle = '#ffd54f';
     ctx.beginPath();
     ctx.arc(x, pr.y, pr.r, 0, Math.PI * 2);
     ctx.fill();
@@ -978,20 +1167,23 @@ function drawCoinsAndEnemies() {
     ctx.stroke();
   }
 
-  // Флаг финиша
-  const fx = WORLD_W - 95 - state.camX;
-  ctx.fillStyle = '#eceff1';
-  ctx.fillRect(fx, GROUND_Y - 150, 7, 150);
-  ctx.fillStyle = '#ff5722';
+  // Сцена со скрипкой и пюпитром на финише
+  const fx = WORLD_W - 105 - state.camX;
+  ctx.fillStyle = '#8d5524';
+  ctx.fillRect(fx + 14, GROUND_Y - 58, 6, 58);
+  ctx.fillStyle = '#d7a86e';
+  ctx.strokeStyle = '#4e2a12';
+  ctx.lineWidth = 2;
   ctx.beginPath();
-  ctx.moveTo(fx + 7, GROUND_Y - 148);
-  ctx.lineTo(fx + 52, GROUND_Y - 128);
-  ctx.lineTo(fx + 7, GROUND_Y - 108);
+  ctx.moveTo(fx, GROUND_Y - 68);
+  ctx.lineTo(fx + 34, GROUND_Y - 76);
+  ctx.lineTo(fx + 34, GROUND_Y - 50);
+  ctx.lineTo(fx, GROUND_Y - 42);
   ctx.closePath();
   ctx.fill();
+  ctx.stroke();
 }
 
-// Персонаж Аркаша в стиле 3-й картинки (чёрное худи, белые перчатки, белые кроссовки, лицо и волосы)
 function drawArkashaHero() {
   const p = state.player;
   if (state.invuln > 0 && Math.floor(state.invuln * 16) % 2 === 0) return;
@@ -1004,30 +1196,25 @@ function drawArkashaHero() {
   ctx.translate(px, py);
   ctx.scale(p.facing, p.ducking ? 0.78 : 1);
 
-  // Тень под ногами
   ctx.fillStyle = 'rgba(0,0,0,0.22)';
   ctx.beginPath();
   ctx.ellipse(0, 0, 26, 6, 0, 0, Math.PI * 2);
   ctx.fill();
 
-  // Ноги в чёрных штанах
   ctx.strokeStyle = '#111';
   ctx.lineWidth = 2.5;
   ctx.fillStyle = '#1b1d22';
 
-  // Левая нога
   ctx.beginPath();
   ctx.roundRect(-16, -28 + stride * 0.4, 12, 20, 4);
   ctx.fill();
   ctx.stroke();
 
-  // Правая нога
   ctx.beginPath();
   ctx.roundRect(4, -28 - stride * 0.4, 12, 20, 4);
   ctx.fill();
   ctx.stroke();
 
-  // Белые кроссовки
   ctx.fillStyle = '#ffffff';
   ctx.beginPath();
   ctx.roundRect(-19, -11 + stride * 0.4, 17, 11, 5);
@@ -1039,14 +1226,12 @@ function drawArkashaHero() {
   ctx.fill();
   ctx.stroke();
 
-  // Торс в чёрном худи
   ctx.fillStyle = '#1e2026';
   ctx.beginPath();
   ctx.roundRect(-18, -56, 36, 32, 9);
   ctx.fill();
   ctx.stroke();
 
-  // Свуш на груди худи
   ctx.strokeStyle = '#484c56';
   ctx.lineWidth = 2.2;
   ctx.beginPath();
@@ -1054,7 +1239,6 @@ function drawArkashaHero() {
   ctx.quadraticCurveTo(2, -39, 11, -48);
   ctx.stroke();
 
-  // Рукава и белые мультяшные перчатки (как на 3-й картинке)
   ctx.strokeStyle = '#111';
   ctx.lineWidth = 2.5;
   ctx.fillStyle = '#1e2026';
@@ -1071,7 +1255,33 @@ function drawArkashaHero() {
   ctx.fill();
   ctx.stroke();
 
-  // Голова: если загрузилось фото с 3-й картинки — рисуем его, иначе встроенное лицо Аркаши
+  // Если Аркаша играет на скрипке — рисуем скрипку и смычок в руках
+  if (state.playingViolin) {
+    const bowSwing = Math.sin(performance.now() * 0.022) * 10;
+    ctx.save();
+    ctx.translate(16, -54);
+    ctx.rotate(-0.35);
+    ctx.fillStyle = '#b85d19';
+    ctx.strokeStyle = '#3e1b04';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.ellipse(8, 0, 13, 8, 0, 0, Math.PI * 2);
+    ctx.ellipse(18, 0, 9, 6, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = '#4e2408';
+    ctx.fillRect(-10, -2, 20, 4);
+    ctx.restore();
+
+    ctx.strokeStyle = '#f5deb3';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(4, -58 + bowSwing);
+    ctx.lineTo(30, -44 + bowSwing);
+    ctx.stroke();
+  }
+
+  // Голова с лицом Аркаши
   if (customFaceImg && customFaceImg.complete && customFaceImg.naturalWidth > 0) {
     ctx.save();
     ctx.beginPath();
@@ -1085,14 +1295,12 @@ function drawArkashaHero() {
     ctx.arc(0, -76, 25, 0, Math.PI * 2);
     ctx.stroke();
   } else {
-    // Лицо
     ctx.fillStyle = '#f2be9b';
     ctx.beginPath();
     ctx.arc(0, -75, 21, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
 
-    // Глаза и улыбка
     ctx.fillStyle = '#24170e';
     ctx.beginPath();
     ctx.arc(-7, -77, 2.4, 0, Math.PI * 2);
@@ -1105,7 +1313,6 @@ function drawArkashaHero() {
     ctx.arc(0, -71, 8, 0.15 * Math.PI, 0.85 * Math.PI);
     ctx.stroke();
 
-    // Русая шевелюра и чёлка
     ctx.fillStyle = '#755132';
     ctx.strokeStyle = '#3d2816';
     ctx.lineWidth = 2;
@@ -1119,11 +1326,10 @@ function drawArkashaHero() {
 
   ctx.restore();
 
-  // Всплывающие +1
-  ctx.font = '900 18px system-ui, sans-serif';
+  ctx.font = '900 20px system-ui, sans-serif';
   ctx.textAlign = 'center';
   for (const pop of state.popups) {
-    ctx.globalAlpha = Math.max(0, Math.min(1, pop.life / 0.7));
+    ctx.globalAlpha = Math.max(0, Math.min(1, pop.life / 0.8));
     ctx.fillStyle = '#ffd54f';
     ctx.strokeStyle = '#000';
     ctx.lineWidth = 3;
@@ -1138,7 +1344,7 @@ function render() {
   for (const t of trees) drawTree(t);
   drawGround();
   drawBlocksAndStumps();
-  drawCoinsAndEnemies();
+  drawNotesAndEnemies();
   drawArkashaHero();
 }
 
