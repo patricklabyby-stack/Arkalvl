@@ -68,14 +68,14 @@ h1{
 #hero{
   position:absolute;
   left:50%;
-  bottom:10px;
-  height:395px;
+  bottom:12px;
+  height:392px;
   width:auto;
   transform:translateX(-50%);
   transform-origin:50% 100%;
   cursor:pointer;
   -webkit-user-drag:none;
-  filter:drop-shadow(0 8px 14px rgba(0,0,0,.35));
+  filter:drop-shadow(0 8px 12px rgba(0,0,0,.32));
   animation:idleBreathe 3s ease-in-out infinite;
   z-index:2;
 }
@@ -243,10 +243,10 @@ function cutOutFullBody(rawImg) {
   const w = rawImg.naturalWidth;
   const h = rawImg.naturalHeight;
 
-  const cropX = Math.floor(w * 0.22);
+  const cropX = Math.floor(w * 0.24);
   const cropY = Math.floor(h * 0.02);
-  const cropW = Math.floor(w * 0.56);
-  const cropH = Math.floor(h * 0.97);
+  const cropW = Math.floor(w * 0.52);
+  const cropH = Math.floor(h * 0.96);
 
   const canvas = document.createElement('canvas');
   canvas.width = cropW;
@@ -257,27 +257,29 @@ function cutOutFullBody(rawImg) {
   const imgData = ctx.getImageData(0, 0, cropW, cropH);
   const d = imgData.data;
 
+  // Эталонный цвет фиолетовой стены в верхнем левом углу
   const wallR = d[0], wallG = d[1], wallB = d[2];
-  const floorIdx = ((cropH - 1) * cropW) * 4;
-  const floorR = d[floorIdx], floorG = d[floorIdx + 1], floorB = d[floorIdx + 2];
 
-  const colorDist = (r1, g1, b1, r2, g2, b2) =>
-    Math.hypot(r1 - r2, g1 - g2, b1 - b2);
-
-  // Защита тёплых русых волос и тона кожи от случайного удаления
   const isWarmHairOrSkin = (r, g, b) =>
-    r > g && (r - b) > 18 && g > 40;
+    r > g && (r - b) > 16 && g > 42;
 
+  // Убираем фиолетовый фон, коричневый пол, тень под ногами и серые/фиолетовые просветы у рук
   const isBackground = (idx) => {
     const r = d[idx], g = d[idx + 1], b = d[idx + 2];
     if (isWarmHairOrSkin(r, g, b)) return false;
-    const dWall = colorDist(r, g, b, wallR, wallG, wallB);
-    const dFloor = colorDist(r, g, b, floorR, floorG, floorB);
-    return dWall < 28 || dFloor < 28;
+
+    const dWall = Math.hypot(r - wallR, g - wallG, b - wallB);
+    const isPurpleTone = (b > r && b > g && (b - g) > 12);
+    const isBrownFloorOrShadow = (r >= 40 && r <= 125 && g >= 25 && g <= 92 && b >= 18 && b <= 72 && r > g && g >= b);
+    const isDarkPocketOrGap = (r < 68 && g < 68 && b < 82 && Math.abs(r - g) < 16);
+
+    return dWall < 42 || isPurpleTone || isBrownFloorOrShadow || isDarkPocketOrGap;
   };
 
+  // Flood-fill с границ и из внутренних просветов (между руками и телом)
   const visited = new Uint8Array(cropW * cropH);
   const queue = [];
+
   for (let x = 0; x < cropW; x++) {
     queue.push(x);
     queue.push((cropH - 1) * cropW + x);
@@ -286,6 +288,18 @@ function cutOutFullBody(rawImg) {
     queue.push(y * cropW);
     queue.push(y * cropW + (cropW - 1));
   }
+
+  // Точки в районе просветов между руками и торсом/худи
+  const gapSeeds = [
+    [Math.floor(cropW * 0.29), Math.floor(cropH * 0.45)],
+    [Math.floor(cropW * 0.71), Math.floor(cropH * 0.45)],
+    [Math.floor(cropW * 0.50), Math.floor(cropH * 0.94)]
+  ];
+  gapSeeds.forEach(([sx, sy]) => {
+    if (sx >= 0 && sx < cropW && sy >= 0 && sy < cropH) {
+      queue.push(sy * cropW + sx);
+    }
+  });
 
   while (queue.length) {
     const p = queue.pop();
@@ -300,6 +314,28 @@ function cutOutFullBody(rawImg) {
       if (x < cropW - 1) queue.push(p + 1);
       if (y > 0) queue.push(p - cropW);
       if (y < cropH - 1) queue.push(p + cropW);
+    }
+  }
+
+  // Зачистка остаточных фиолетовых/коричневых пикселей по краям силуэта
+  for (let y = 1; y < cropH - 1; y++) {
+    for (let x = 1; x < cropW - 1; x++) {
+      const p = y * cropW + x;
+      const idx = p * 4;
+      if (d[idx + 3] === 0) continue;
+
+      const nearEmpty =
+        d[idx - 4 + 3] === 0 ||
+        d[idx + 4 + 3] === 0 ||
+        d[idx - cropW * 4 + 3] === 0 ||
+        d[idx + cropW * 4 + 3] === 0;
+
+      if (nearEmpty) {
+        const r = d[idx], g = d[idx + 1], b = d[idx + 2];
+        if (!isWarmHairOrSkin(r, g, b) && (b > g + 8 || Math.hypot(r - wallR, g - wallG, b - wallB) < 55)) {
+          d[idx + 3] = 0;
+        }
+      }
     }
   }
 
