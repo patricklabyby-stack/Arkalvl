@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Аркаша: Приключение</title>
 <style>
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;touch-action:none}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;user-select:none;touch-action:none}
 html,body{
   margin:0;
   padding:0;
@@ -125,8 +125,8 @@ canvas{
   cursor:pointer;
   text-shadow:0 1px 3px rgba(0,0,0,.5);
 }
-.dir-btn.active,.dir-btn:active{
-  background:rgba(255,193,7,.58);
+.dir-btn.active{
+  background:rgba(255,193,7,.65);
   transform:scale(.95);
 }
 #btnLeft{left:0;top:45px}
@@ -155,8 +155,8 @@ canvas{
   cursor:pointer;
   text-shadow:0 1px 3px rgba(0,0,0,.55);
 }
-.act-btn.active,.act-btn:active{
-  background:rgba(255,193,7,.62);
+.act-btn.active{
+  background:rgba(255,193,7,.65);
   transform:scale(.95);
 }
 #btnAtk{width:46px;height:46px;font-size:18px;margin-bottom:4px}
@@ -251,7 +251,7 @@ canvas{
 }
 </style>
 </head>
-<body>
+<body oncontextmenu="return false">
 <div class="game-shell" id="shell">
   <canvas id="c" width="960" height="540"></canvas>
 
@@ -600,7 +600,32 @@ let state = {
   enemies: createInitialEnemies()
 };
 
+const input = { left: false, right: false, down: false, jumpPressed: false, atkPressed: false };
+const activeHoldPointers = { left: new Set(), right: new Set(), down: new Set() };
+let lastTouchHeartbeat = 0;
+
+function clearAllHolds() {
+  activeHoldPointers.left.clear();
+  activeHoldPointers.right.clear();
+  activeHoldPointers.down.clear();
+  input.left = false;
+  input.right = false;
+  input.down = false;
+  ['btnLeft', 'btnRight', 'btnDown'].forEach((id) => {
+    const el = document.getElementById(id);
+    if (el) el.classList.remove('active');
+  });
+}
+
+function syncHoldKey(key) {
+  input[key] = activeHoldPointers[key].size > 0;
+  const btnId = key === 'left' ? 'btnLeft' : key === 'right' ? 'btnRight' : 'btnDown';
+  const el = document.getElementById(btnId);
+  if (el) el.classList.toggle('active', input[key]);
+}
+
 function resetRun(startPlaying = true) {
+  clearAllHolds();
   state = {
     screen: startPlaying ? 'play' : 'cover',
     lives: 3,
@@ -649,55 +674,90 @@ function updateHud() {
   notesEl.textContent = `${state.notes} / ${TOTAL_NOTES}`;
 }
 
-// Надёжное удержание кнопок на iPhone / сенсоре и клавиатуре
-const input = { left: false, right: false, down: false, jumpPressed: false, atkPressed: false };
-const activeHoldPointers = { left: new Set(), right: new Set(), down: new Set() };
-
-function syncHoldKey(key) {
-  input[key] = activeHoldPointers[key].size > 0;
-  const btnId = key === 'left' ? 'btnLeft' : key === 'right' ? 'btnRight' : 'btnDown';
-  const el = document.getElementById(btnId);
-  if (el) el.classList.toggle('active', input[key]);
-}
-
 function bindHoldButton(id, key) {
   const el = document.getElementById(id);
 
-  el.addEventListener('pointerdown', (e) => {
-    e.preventDefault();
-    getAudio();
-    activeHoldPointers[key].add(e.pointerId);
-    syncHoldKey(key);
-  });
-
-  const releasePointer = (e) => {
-    activeHoldPointers[key].delete(e.pointerId);
-    syncHoldKey(key);
-  };
-
-  window.addEventListener('pointerup', releasePointer);
-  window.addEventListener('pointercancel', releasePointer);
-
-  // Резерв для старых WebView / Safari
   el.addEventListener('touchstart', (e) => {
     e.preventDefault();
     getAudio();
-    for (const t of e.changedTouches) {
-      activeHoldPointers[key].add('t_' + t.identifier);
+    lastTouchHeartbeat = performance.now();
+    activeHoldPointers[key].clear();
+    for (const t of e.touches) {
+      const target = document.elementFromPoint(t.clientX, t.clientY);
+      if (target && target.closest('#' + id)) {
+        activeHoldPointers[key].add('t_' + t.identifier);
+      }
     }
     syncHoldKey(key);
   }, { passive: false });
 
-  const releaseTouch = (e) => {
-    for (const t of e.changedTouches) {
-      activeHoldPointers[key].delete('t_' + t.identifier);
+  el.addEventListener('touchmove', (e) => {
+    e.preventDefault();
+    lastTouchHeartbeat = performance.now();
+    activeHoldPointers[key].clear();
+    for (const t of e.touches) {
+      const target = document.elementFromPoint(t.clientX, t.clientY);
+      if (target && target.closest('#' + id)) {
+        activeHoldPointers[key].add('t_' + t.identifier);
+      }
+    }
+    syncHoldKey(key);
+  }, { passive: false });
+
+  const stopTouchOnEl = (e) => {
+    e.preventDefault();
+    lastTouchHeartbeat = performance.now();
+    if (!e.touches || e.touches.length === 0) {
+      clearAllHolds();
+      return;
+    }
+    activeHoldPointers[key].clear();
+    for (const t of e.touches) {
+      const target = document.elementFromPoint(t.clientX, t.clientY);
+      if (target && target.closest('#' + id)) {
+        activeHoldPointers[key].add('t_' + t.identifier);
+      }
     }
     syncHoldKey(key);
   };
 
-  window.addEventListener('touchend', releaseTouch, { passive: false });
-  window.addEventListener('touchcancel', releaseTouch, { passive: false });
+  el.addEventListener('touchend', stopTouchOnEl, { passive: false });
+  el.addEventListener('touchcancel', () => clearAllHolds(), { passive: false });
+
+  // Поддержка мыши для десктопа
+  el.addEventListener('mousedown', (e) => {
+    if (e.button !== 0) return;
+    getAudio();
+    activeHoldPointers[key].add('mouse');
+    syncHoldKey(key);
+  });
 }
+
+window.addEventListener('touchstart', (e) => {
+  lastTouchHeartbeat = performance.now();
+  if (e.touches && e.touches.length === 0) clearAllHolds();
+}, { passive: false });
+
+window.addEventListener('touchend', (e) => {
+  lastTouchHeartbeat = performance.now();
+  if (!e.touches || e.touches.length === 0) {
+    clearAllHolds();
+  }
+}, { passive: false });
+
+window.addEventListener('touchcancel', () => clearAllHolds(), { passive: false });
+window.addEventListener('mouseup', () => {
+  activeHoldPointers.left.delete('mouse');
+  activeHoldPointers.right.delete('mouse');
+  activeHoldPointers.down.delete('mouse');
+  syncHoldKey('left');
+  syncHoldKey('right');
+  syncHoldKey('down');
+});
+window.addEventListener('blur', () => clearAllHolds());
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) clearAllHolds();
+});
 
 bindHoldButton('btnLeft', 'left');
 bindHoldButton('btnRight', 'right');
@@ -721,11 +781,11 @@ function triggerAtk(e) {
   setTimeout(() => el.classList.remove('active'), 110);
 }
 
-document.getElementById('btnJump').addEventListener('pointerdown', triggerJump);
 document.getElementById('btnJump').addEventListener('touchstart', triggerJump, { passive: false });
+document.getElementById('btnJump').addEventListener('mousedown', triggerJump);
 
-document.getElementById('btnAtk').addEventListener('pointerdown', triggerAtk);
 document.getElementById('btnAtk').addEventListener('touchstart', triggerAtk, { passive: false });
+document.getElementById('btnAtk').addEventListener('mousedown', triggerAtk);
 
 window.addEventListener('keydown', (e) => {
   getAudio();
@@ -766,6 +826,7 @@ window.addEventListener('keyup', (e) => {
 });
 
 function togglePause() {
+  clearAllHolds();
   if (state.screen === 'play') {
     state.screen = 'pause';
     overlay.className = 'overlay modal-mode show';
@@ -810,6 +871,7 @@ ovExtraBtn.addEventListener('click', () => {
 });
 
 function showFinishScreen() {
+  clearAllHolds();
   state.screen = 'finish';
   state.playingViolin = true;
   state.violinTimer = 3.2;
@@ -826,6 +888,7 @@ function showFinishScreen() {
 }
 
 function showGameOverScreen(reason) {
+  clearAllHolds();
   state.screen = 'gameover';
   overlay.className = 'overlay modal-mode show';
   ovDesc.textContent = `${reason} Собрано нот: ${state.notes} из ${TOTAL_NOTES}. Попробуй снова!`;
@@ -890,6 +953,14 @@ function getActiveBarriers() {
 }
 
 function update(dt) {
+  // Защита от зависшего сенсорного удержания на iOS
+  const hasTouchHold =
+    activeHoldPointers.left.has('t_0') ||
+    [...activeHoldPointers.left, ...activeHoldPointers.right, ...activeHoldPointers.down].some((id) => String(id).startsWith('t_'));
+  if (hasTouchHold && performance.now() - lastTouchHeartbeat > 1200) {
+    clearAllHolds();
+  }
+
   if (state.playingViolin) {
     state.violinTimer -= dt;
     if (state.violinTimer <= 0) state.playingViolin = false;
@@ -926,13 +997,14 @@ function update(dt) {
   const moveSpeed = p.ducking ? 130 : 265;
 
   p.vx = 0;
-  if (input.left) {
+  if (input.left && !input.right) {
     p.vx = -moveSpeed;
     p.facing = -1;
-  }
-  if (input.right) {
+  } else if (input.right && !input.left) {
     p.vx = moveSpeed;
     p.facing = 1;
+  } else if (input.left && input.right) {
+    p.vx = moveSpeed * p.facing;
   }
 
   if (input.jumpPressed && p.onGround) {
