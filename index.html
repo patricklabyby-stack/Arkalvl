@@ -790,33 +790,165 @@ let state = {
 };
 
 const input = { left: false, right: false, down: false, jumpPressed: false, atkPressed: false };
-const heldPointers = { left: new Set(), right: new Set(), down: new Set() };
+const heldTouches = { left: new Set(), right: new Set(), down: new Set() };
+let mouseHoldKey = null;
+let keyHoldSet = new Set();
+
+function refreshInputs() {
+  input.left = heldTouches.left.size > 0 || mouseHoldKey === 'left' || keyHoldSet.has('left');
+  input.right = heldTouches.right.size > 0 || mouseHoldKey === 'right' || keyHoldSet.has('right');
+  input.down = heldTouches.down.size > 0 || mouseHoldKey === 'down' || keyHoldSet.has('down');
+
+  const btnLeft = document.getElementById('btnLeft');
+  const btnRight = document.getElementById('btnRight');
+  const btnDown = document.getElementById('btnDown');
+  if (btnLeft) btnLeft.classList.toggle('active', input.left);
+  if (btnRight) btnRight.classList.toggle('active', input.right);
+  if (btnDown) btnDown.classList.toggle('active', input.down);
+}
 
 function clearAllHolds() {
-  heldPointers.left.clear();
-  heldPointers.right.clear();
-  heldPointers.down.clear();
-  input.left = false;
-  input.right = false;
-  input.down = false;
-  ['btnLeft', 'btnRight', 'btnDown'].forEach((id) => {
-    const el = document.getElementById(id);
-    if (el) el.classList.remove('active');
-  });
+  heldTouches.left.clear();
+  heldTouches.right.clear();
+  heldTouches.down.clear();
+  mouseHoldKey = null;
+  keyHoldSet.clear();
+  refreshInputs();
 }
 
-function syncHoldKey(key) {
-  input[key] = heldPointers[key].size > 0;
-  const btnId = key === 'left' ? 'btnLeft' : key === 'right' ? 'btnRight' : 'btnDown';
-  const el = document.getElementById(btnId);
-  if (el) el.classList.toggle('active', input[key]);
+function findHoldKeyAtPoint(x, y) {
+  const pad = [
+    { key: 'left', id: 'btnLeft' },
+    { key: 'right', id: 'btnRight' },
+    { key: 'down', id: 'btnDown' }
+  ];
+  for (const item of pad) {
+    const el = document.getElementById(item.id);
+    if (!el) continue;
+    const r = el.getBoundingClientRect();
+    const padPx = 8;
+    if (x >= r.left - padPx && x <= r.right + padPx && y >= r.top - padPx && y <= r.bottom + padPx) {
+      return item.key;
+    }
+  }
+  return null;
 }
+
+function syncFromTouchList(touchList) {
+  heldTouches.left.clear();
+  heldTouches.right.clear();
+  heldTouches.down.clear();
+  for (let i = 0; i < touchList.length; i++) {
+    const t = touchList[i];
+    const key = findHoldKeyAtPoint(t.clientX, t.clientY);
+    if (key) heldTouches[key].add(t.identifier);
+  }
+  refreshInputs();
+}
+
+document.addEventListener('touchstart', (e) => {
+  if (e.target && e.target.closest('button')) {
+    e.preventDefault();
+  }
+  ensureAudio();
+  syncFromTouchList(e.touches);
+}, { passive: false });
+
+document.addEventListener('touchmove', (e) => {
+  e.preventDefault();
+  syncFromTouchList(e.touches);
+}, { passive: false });
+
+document.addEventListener('touchend', (e) => {
+  if (e.target && e.target.closest('button')) {
+    e.preventDefault();
+  }
+  syncFromTouchList(e.touches);
+}, { passive: false });
+
+document.addEventListener('touchcancel', () => {
+  heldTouches.left.clear();
+  heldTouches.right.clear();
+  heldTouches.down.clear();
+  refreshInputs();
+}, { passive: false });
+
+['left', 'right', 'down'].forEach((key) => {
+  const id = key === 'left' ? 'btnLeft' : key === 'right' ? 'btnRight' : 'btnDown';
+  const el = document.getElementById(id);
+  el.addEventListener('mousedown', (e) => {
+    if (e.button !== 0) return;
+    ensureAudio();
+    mouseHoldKey = key;
+    refreshInputs();
+  });
+});
+
+window.addEventListener('mouseup', () => {
+  mouseHoldKey = null;
+  refreshInputs();
+});
+
+window.addEventListener('blur', () => clearAllHolds());
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) clearAllHolds();
+});
+
+function triggerJump(e) {
+  if (e) e.preventDefault();
+  ensureAudio();
+  input.jumpPressed = true;
+  const el = document.getElementById('btnJump');
+  el.classList.add('active');
+  setTimeout(() => el.classList.remove('active'), 95);
+}
+
+function triggerAtk(e) {
+  if (e) e.preventDefault();
+  ensureAudio();
+  input.atkPressed = true;
+  const el = document.getElementById('btnAtk');
+  el.classList.add('active');
+  setTimeout(() => el.classList.remove('active'), 95);
+}
+
+document.getElementById('btnJump').addEventListener('touchstart', triggerJump, { passive: false });
+document.getElementById('btnJump').addEventListener('mousedown', triggerJump);
+document.getElementById('btnAtk').addEventListener('touchstart', triggerAtk, { passive: false });
+document.getElementById('btnAtk').addEventListener('mousedown', triggerAtk);
+
+window.addEventListener('keydown', (e) => {
+  ensureAudio();
+  if (e.code === 'ArrowLeft' || e.code === 'KeyA') { keyHoldSet.add('left'); refreshInputs(); }
+  if (e.code === 'ArrowRight' || e.code === 'KeyD') { keyHoldSet.add('right'); refreshInputs(); }
+  if (e.code === 'ArrowDown' || e.code === 'KeyS') { keyHoldSet.add('down'); refreshInputs(); }
+  if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') {
+    if (!e.repeat) input.jumpPressed = true;
+  }
+  if (e.code === 'KeyE' || e.code === 'KeyF' || e.code === 'KeyZ') {
+    if (!e.repeat) input.atkPressed = true;
+  }
+  if (e.code === 'Escape' || e.code === 'KeyP') togglePauseMenu();
+});
+
+window.addEventListener('keyup', (e) => {
+  if (e.code === 'ArrowLeft' || e.code === 'KeyA') { keyHoldSet.delete('left'); refreshInputs(); }
+  if (e.code === 'ArrowRight' || e.code === 'KeyD') { keyHoldSet.delete('right'); refreshInputs(); }
+  if (e.code === 'ArrowDown' || e.code === 'KeyS') { keyHoldSet.delete('down'); refreshInputs(); }
+});
 
 function syncLevelPickerUI() {
   document.querySelectorAll('.lvl-btn').forEach((btn) => {
     const n = Number(btn.dataset.lvl);
     btn.classList.toggle('active', n === currentLevel);
   });
+}
+
+function updateHud() {
+  heartsEl.textContent = '❤️'.repeat(Math.max(0, state.lives)) || '🖤';
+  lvlEl.textContent = `${currentLevel}/3`;
+  timerEl.textContent = String(Math.max(0, Math.ceil(state.timeLeft)));
+  notesEl.textContent = `${state.notes} / ${totalNotesInLevel}`;
 }
 
 function startLevel(lvlNum, startPlaying = true) {
@@ -870,111 +1002,6 @@ function startLevel(lvlNum, startPlaying = true) {
   }
   updateHud();
 }
-
-function updateHud() {
-  heartsEl.textContent = '❤️'.repeat(Math.max(0, state.lives)) || '🖤';
-  lvlEl.textContent = `${currentLevel}/3`;
-  timerEl.textContent = String(Math.max(0, Math.ceil(state.timeLeft)));
-  notesEl.textContent = `${state.notes} / ${totalNotesInLevel}`;
-}
-
-function bindHoldButton(id, key) {
-  const el = document.getElementById(id);
-
-  el.addEventListener('pointerdown', (e) => {
-    e.preventDefault();
-    ensureAudio();
-    try { el.setPointerCapture(e.pointerId); } catch (_) {}
-    heldPointers[key].add(e.pointerId);
-    syncHoldKey(key);
-  });
-
-  const releasePointer = (e) => {
-    if (e && e.pointerId !== undefined) {
-      heldPointers[key].delete(e.pointerId);
-      try {
-        if (el.hasPointerCapture && el.hasPointerCapture(e.pointerId)) {
-          el.releasePointerCapture(e.pointerId);
-        }
-      } catch (_) {}
-    } else {
-      heldPointers[key].clear();
-    }
-    syncHoldKey(key);
-  };
-
-  el.addEventListener('pointerup', releasePointer);
-  el.addEventListener('pointercancel', releasePointer);
-  el.addEventListener('lostpointercapture', releasePointer);
-}
-
-window.addEventListener('blur', () => clearAllHolds());
-document.addEventListener('visibilitychange', () => {
-  if (document.hidden) clearAllHolds();
-});
-
-bindHoldButton('btnLeft', 'left');
-bindHoldButton('btnRight', 'right');
-bindHoldButton('btnDown', 'down');
-
-function triggerJump(e) {
-  if (e) e.preventDefault();
-  ensureAudio();
-  input.jumpPressed = true;
-  const el = document.getElementById('btnJump');
-  el.classList.add('active');
-  setTimeout(() => el.classList.remove('active'), 95);
-}
-
-function triggerAtk(e) {
-  if (e) e.preventDefault();
-  ensureAudio();
-  input.atkPressed = true;
-  const el = document.getElementById('btnAtk');
-  el.classList.add('active');
-  setTimeout(() => el.classList.remove('active'), 95);
-}
-
-document.getElementById('btnJump').addEventListener('pointerdown', triggerJump);
-document.getElementById('btnAtk').addEventListener('pointerdown', triggerAtk);
-
-window.addEventListener('keydown', (e) => {
-  ensureAudio();
-  if (e.code === 'ArrowLeft' || e.code === 'KeyA') {
-    heldPointers.left.add('key');
-    syncHoldKey('left');
-  }
-  if (e.code === 'ArrowRight' || e.code === 'KeyD') {
-    heldPointers.right.add('key');
-    syncHoldKey('right');
-  }
-  if (e.code === 'ArrowDown' || e.code === 'KeyS') {
-    heldPointers.down.add('key');
-    syncHoldKey('down');
-  }
-  if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') {
-    if (!e.repeat) input.jumpPressed = true;
-  }
-  if (e.code === 'KeyE' || e.code === 'KeyF' || e.code === 'KeyZ') {
-    if (!e.repeat) input.atkPressed = true;
-  }
-  if (e.code === 'Escape' || e.code === 'KeyP') togglePauseMenu();
-});
-
-window.addEventListener('keyup', (e) => {
-  if (e.code === 'ArrowLeft' || e.code === 'KeyA') {
-    heldPointers.left.delete('key');
-    syncHoldKey('left');
-  }
-  if (e.code === 'ArrowRight' || e.code === 'KeyD') {
-    heldPointers.right.delete('key');
-    syncHoldKey('right');
-  }
-  if (e.code === 'ArrowDown' || e.code === 'KeyS') {
-    heldPointers.down.delete('key');
-    syncHoldKey('down');
-  }
-});
 
 function openLevelPauseMenu() {
   clearAllHolds();
@@ -1113,7 +1140,7 @@ function collectNote(x, y, symbol = '♪') {
   updateHud();
 }
 
-function spawnBurst(x, y, color, count = 8) {
+function spawnBurst(x, y, color, count = 6) {
   if (state.particles.length > 60) return;
   for (let i = 0; i < count; i++) {
     const angle = (Math.PI * 2 * i) / count + 0.3;
