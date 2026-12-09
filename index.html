@@ -1600,8 +1600,6 @@ function explodeBomb(b) {
   if (Math.hypot(p.x + p.w / 2 - b.x, p.y + p.h / 2 - b.y) < 75) hurtPlayer();
 }
 
-// ---------- НОВОЕ: движущиеся платформы, исчезающие плиты, шипы, пружины ----------
-
 function updateMovers(dt) {
   const p = state.player;
   for (const mv of state.movers) {
@@ -1789,7 +1787,6 @@ function update(dt) {
   updateMovers(dt);
 
   const activeBlocks = state.blocks.filter((b) => !b.broken);
-  const activeBarriers = getActiveBarriers();
 
   const prevX = p.x;
   p.x += p.vx * dt;
@@ -2726,4 +2723,71 @@ function drawArkashaHero(nowSec) {
 
     ctx.fillStyle = '#755132';
     ctx.beginPath();
-    ct
+    ctx.arc(0, -88, 18, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+  }
+
+  if (state.playingViolin) {
+    const bowSwing = Math.sin(nowSec * 22) * 10;
+    ctx.save();
+    ctx.translate(16, -54);
+    ctx.rotate(-0.35);
+    ctx.fillStyle = '#b85d19';
+    ctx.strokeStyle = '#3e1b04';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.ellipse(8, 0, 13, 8, 0, 0, Math.PI * 2);
+    ctx.ellipse(18, 0, 9, 6, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = '#4e2408';
+    ctx.fillRect(-10, -2, 20, 4);
+    ctx.restore();
+
+    ctx.strokeStyle = '#f5deb3';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(4, -58 + bowSwing);
+    ctx.lineTo(30, -44 + bowSwing);
+    ctx.stroke();
+  }
+
+  ctx.restore();
+
+  ctx.font = '900 20px system-ui, sans-serif';
+  ctx.textAlign = 'center';
+  for (const pop of state.popups) {
+    ctx.globalAlpha = Math.max(0, Math.min(1, pop.life / 0.8));
+    ctx.fillStyle = '#ffd54f';
+    ctx.strokeStyle = '#000';
+    ctx.lineWidth = 3;
+    ctx.strokeText(pop.text, pop.x - state.camX, pop.y);
+    ctx.fillText(pop.text, pop.x - state.camX, pop.y);
+  }
+  ctx.globalAlpha = 1;
+}
+
+function render(nowSec) {
+  drawBackground(nowSec);
+  for (const t of trees) drawTree(t);
+  drawGround();
+  drawHazards(nowSec);
+  drawBlocksAndStumps();
+  drawNotesAndEnemies(nowSec);
+  drawArkashaHero(nowSec);
+}
+
+let lastTime = performance.now();
+function loop(now) {
+  const dt = Math.min(0.05, (now - lastTime) / 1000);
+  lastTime = now;
+  update(dt);
+  render(now / 1000);
+  requestAnimationFrame(loop);
+}
+updateHud();
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
