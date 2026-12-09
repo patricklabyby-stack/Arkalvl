@@ -108,34 +108,34 @@ canvas{
   position:absolute;
   left:14px;
   bottom:12px;
-  width:136px;
-  height:136px;
+  width:140px;
+  height:140px;
   z-index:6;
 }
 .dir-btn{
   position:absolute;
-  width:46px;
-  height:46px;
+  width:48px;
+  height:48px;
   border-radius:50%;
-  border:2px solid rgba(255,255,255,.82);
-  background:rgba(255,255,255,.22);
-  backdrop-filter:blur(2px);
+  border:2px solid rgba(255,255,255,.88);
+  background:rgba(15,28,46,.42);
   color:#fff;
-  font-size:20px;
+  font-size:21px;
   font-weight:900;
   display:flex;
   align-items:center;
   justify-content:center;
   cursor:pointer;
-  text-shadow:0 1px 3px rgba(0,0,0,.5);
+  text-shadow:0 1px 3px rgba(0,0,0,.6);
 }
 .dir-btn.active{
-  background:rgba(255,193,7,.65);
+  background:rgba(255,193,7,.78);
+  color:#1c1200;
   transform:scale(.95);
 }
-#btnLeft{left:0;top:45px}
-#btnRight{right:0;top:45px}
-#btnDown{left:45px;bottom:0}
+#btnLeft{left:0;top:46px}
+#btnRight{right:0;top:46px}
+#btnDown{left:46px;bottom:0}
 
 .actions{
   position:absolute;
@@ -148,23 +148,23 @@ canvas{
 }
 .act-btn{
   border-radius:50%;
-  border:2px solid rgba(255,255,255,.85);
-  background:rgba(255,255,255,.24);
-  backdrop-filter:blur(2px);
+  border:2px solid rgba(255,255,255,.9);
+  background:rgba(15,28,46,.44);
   color:#fff;
   font-weight:900;
   display:flex;
   align-items:center;
   justify-content:center;
   cursor:pointer;
-  text-shadow:0 1px 3px rgba(0,0,0,.55);
+  text-shadow:0 1px 3px rgba(0,0,0,.6);
 }
 .act-btn.active{
-  background:rgba(255,193,7,.65);
+  background:rgba(255,193,7,.78);
+  color:#1c1200;
   transform:scale(.95);
 }
-#btnAtk{width:48px;height:48px;font-size:16px;margin-bottom:4px}
-#btnJump{width:64px;height:64px;font-size:13px;letter-spacing:.5px}
+#btnAtk{width:50px;height:50px;font-size:16px;margin-bottom:4px}
+#btnJump{width:66px;height:66px;font-size:13px;letter-spacing:.5px}
 
 .overlay{
   position:absolute;
@@ -186,7 +186,7 @@ canvas{
     radial-gradient(circle at 50% 35%, #64b5f6 0%, #1e88e5 55%, #1565c0 100%);
 }
 .overlay.modal-mode{
-  background:rgba(10,18,32,.84);
+  background:rgba(10,18,32,.86);
 }
 
 .cover-badge{
@@ -288,7 +288,7 @@ canvas{
       <div class="hearts" id="hearts">❤️❤️❤️</div>
       <div class="pill lvl">Ур. <span id="lvlVal">1/3</span></div>
       <div class="pill">⏱ <span id="timerVal">292</span></div>
-      <div class="pill notes">♪ <span id="notesVal">0 / 12</span></div>
+      <div class="pill notes">♪ <span id="notesVal">0 / 20</span></div>
     </div>
     <div class="hud-right">
       <button class="icon-btn" id="btnReplayMusic" title="Сыграть на скрипке">🎻</button>
@@ -333,7 +333,7 @@ const HERO_PHOTO_CANDIDATES = [
 ];
 
 const canvas = document.getElementById('c');
-const ctx = canvas.getContext('2d');
+const ctx = canvas.getContext('2d', { alpha: false });
 const W = canvas.width;
 const H = canvas.height;
 const GROUND_Y = 420;
@@ -426,23 +426,25 @@ function loadCustomHeroSprite(idx = 0) {
   img.crossOrigin = 'anonymous';
   img.onload = () => cutOutArkashaFromPhoto(img);
   img.onerror = () => loadCustomHeroSprite(idx + 1);
-  img.src = HERO_PHOTO_CANDIDATES[idx] + '?v=' + Date.now();
+  img.src = HERO_PHOTO_CANDIDATES[idx];
 }
 loadCustomHeroSprite();
 
 let audioCtx = null;
-function getAudio() {
+function ensureAudio() {
   if (!audioCtx) {
     const AC = window.AudioContext || window.webkitAudioContext;
     if (AC) audioCtx = new AC();
   }
-  if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+  if (audioCtx && audioCtx.state === 'suspended') {
+    audioCtx.resume().catch(() => {});
+  }
   return audioCtx;
 }
 
 function beep(freq, dur, type = 'sine', vol = 0.12) {
-  const ac = getAudio();
-  if (!ac) return;
+  const ac = audioCtx;
+  if (!ac || ac.state !== 'running') return;
   const now = ac.currentTime;
   const osc = ac.createOscillator();
   const gain = ac.createGain();
@@ -457,8 +459,8 @@ function beep(freq, dur, type = 'sine', vol = 0.12) {
 }
 
 function playRifleShot(isEnemy = false) {
-  const ac = getAudio();
-  if (!ac) return;
+  const ac = audioCtx;
+  if (!ac || ac.state !== 'running') return;
   const now = ac.currentTime;
 
   const osc = ac.createOscillator();
@@ -478,8 +480,8 @@ function playRifleShot(isEnemy = false) {
 
 const NOTE_SCALE = [261.63, 293.66, 329.63, 349.23, 392.00, 440.00, 493.88, 523.25, 587.33, 659.25, 698.46, 783.99];
 function playNoteSound(index) {
-  const ac = getAudio();
-  if (!ac) return;
+  const ac = audioCtx;
+  if (!ac || ac.state !== 'running') return;
   const freq = NOTE_SCALE[index % NOTE_SCALE.length];
   const now = ac.currentTime;
   const osc = ac.createOscillator();
@@ -515,8 +517,8 @@ function playNoteSound(index) {
 }
 
 function playViolinMelody(notesCollected, totalNotes) {
-  const ac = getAudio();
-  if (!ac) return;
+  const ac = audioCtx;
+  if (!ac || ac.state !== 'running') return;
   const melody = [392.00, 440.00, 493.88, 523.25, 587.33, 523.25, 493.88, 440.00, 392.00, 523.25, 659.25, 783.99];
   const count = Math.max(3, Math.min(melody.length, notesCollected || 3));
   const step = notesCollected >= totalNotes ? 0.24 : 0.32;
@@ -715,6 +717,12 @@ const LEVELS = {
   }
 };
 
+function countTotalNotesForLevel(lvlNum) {
+  const cfg = LEVELS[lvlNum] || LEVELS[1];
+  const blockNotes = cfg.blocks.reduce((acc, b) => acc + (b.hasNote ? 1 : 0), 0);
+  return cfg.notes.length + blockNotes;
+}
+
 const trees = [
   { x: 95, scale: 0.95, pink: true },
   { x: 215, scale: 0.65, pink: false },
@@ -749,7 +757,7 @@ function buildLevelEntities(lvlNum) {
 }
 
 let currentLevel = 1;
-let totalNotesInLevel = LEVELS[1].notes.length;
+let totalNotesInLevel = countTotalNotesForLevel(1);
 
 let state = {
   screen: 'cover',
@@ -782,13 +790,12 @@ let state = {
 };
 
 const input = { left: false, right: false, down: false, jumpPressed: false, atkPressed: false };
-const activeHoldPointers = { left: new Set(), right: new Set(), down: new Set() };
-let lastTouchHeartbeat = 0;
+const heldPointers = { left: new Set(), right: new Set(), down: new Set() };
 
 function clearAllHolds() {
-  activeHoldPointers.left.clear();
-  activeHoldPointers.right.clear();
-  activeHoldPointers.down.clear();
+  heldPointers.left.clear();
+  heldPointers.right.clear();
+  heldPointers.down.clear();
   input.left = false;
   input.right = false;
   input.down = false;
@@ -799,7 +806,7 @@ function clearAllHolds() {
 }
 
 function syncHoldKey(key) {
-  input[key] = activeHoldPointers[key].size > 0;
+  input[key] = heldPointers[key].size > 0;
   const btnId = key === 'left' ? 'btnLeft' : key === 'right' ? 'btnRight' : 'btnDown';
   const el = document.getElementById(btnId);
   if (el) el.classList.toggle('active', input[key]);
@@ -815,7 +822,7 @@ function syncLevelPickerUI() {
 function startLevel(lvlNum, startPlaying = true) {
   currentLevel = LEVELS[lvlNum] ? lvlNum : 1;
   const cfg = LEVELS[currentLevel];
-  totalNotesInLevel = cfg.notes.length;
+  totalNotesInLevel = countTotalNotesForLevel(currentLevel);
   clearAllHolds();
   syncLevelPickerUI();
 
@@ -874,82 +881,33 @@ function updateHud() {
 function bindHoldButton(id, key) {
   const el = document.getElementById(id);
 
-  el.addEventListener('touchstart', (e) => {
+  el.addEventListener('pointerdown', (e) => {
     e.preventDefault();
-    getAudio();
-    lastTouchHeartbeat = performance.now();
-    activeHoldPointers[key].clear();
-    for (const t of e.touches) {
-      const target = document.elementFromPoint(t.clientX, t.clientY);
-      if (target && target.closest('#' + id)) {
-        activeHoldPointers[key].add('t_' + t.identifier);
-      }
-    }
+    ensureAudio();
+    try { el.setPointerCapture(e.pointerId); } catch (_) {}
+    heldPointers[key].add(e.pointerId);
     syncHoldKey(key);
-  }, { passive: false });
+  });
 
-  el.addEventListener('touchmove', (e) => {
-    e.preventDefault();
-    lastTouchHeartbeat = performance.now();
-    activeHoldPointers[key].clear();
-    for (const t of e.touches) {
-      const target = document.elementFromPoint(t.clientX, t.clientY);
-      if (target && target.closest('#' + id)) {
-        activeHoldPointers[key].add('t_' + t.identifier);
-      }
-    }
-    syncHoldKey(key);
-  }, { passive: false });
-
-  const stopTouchOnEl = (e) => {
-    e.preventDefault();
-    lastTouchHeartbeat = performance.now();
-    if (!e.touches || e.touches.length === 0) {
-      clearAllHolds();
-      return;
-    }
-    activeHoldPointers[key].clear();
-    for (const t of e.touches) {
-      const target = document.elementFromPoint(t.clientX, t.clientY);
-      if (target && target.closest('#' + id)) {
-        activeHoldPointers[key].add('t_' + t.identifier);
-      }
+  const releasePointer = (e) => {
+    if (e && e.pointerId !== undefined) {
+      heldPointers[key].delete(e.pointerId);
+      try {
+        if (el.hasPointerCapture && el.hasPointerCapture(e.pointerId)) {
+          el.releasePointerCapture(e.pointerId);
+        }
+      } catch (_) {}
+    } else {
+      heldPointers[key].clear();
     }
     syncHoldKey(key);
   };
 
-  el.addEventListener('touchend', stopTouchOnEl, { passive: false });
-  el.addEventListener('touchcancel', () => clearAllHolds(), { passive: false });
-
-  el.addEventListener('mousedown', (e) => {
-    if (e.button !== 0) return;
-    getAudio();
-    activeHoldPointers[key].add('mouse');
-    syncHoldKey(key);
-  });
+  el.addEventListener('pointerup', releasePointer);
+  el.addEventListener('pointercancel', releasePointer);
+  el.addEventListener('lostpointercapture', releasePointer);
 }
 
-window.addEventListener('touchstart', (e) => {
-  lastTouchHeartbeat = performance.now();
-  if (e.touches && e.touches.length === 0) clearAllHolds();
-}, { passive: false });
-
-window.addEventListener('touchend', (e) => {
-  lastTouchHeartbeat = performance.now();
-  if (!e.touches || e.touches.length === 0) {
-    clearAllHolds();
-  }
-}, { passive: false });
-
-window.addEventListener('touchcancel', () => clearAllHolds(), { passive: false });
-window.addEventListener('mouseup', () => {
-  activeHoldPointers.left.delete('mouse');
-  activeHoldPointers.right.delete('mouse');
-  activeHoldPointers.down.delete('mouse');
-  syncHoldKey('left');
-  syncHoldKey('right');
-  syncHoldKey('down');
-});
 window.addEventListener('blur', () => clearAllHolds());
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) clearAllHolds();
@@ -961,40 +919,37 @@ bindHoldButton('btnDown', 'down');
 
 function triggerJump(e) {
   if (e) e.preventDefault();
-  getAudio();
+  ensureAudio();
   input.jumpPressed = true;
   const el = document.getElementById('btnJump');
   el.classList.add('active');
-  setTimeout(() => el.classList.remove('active'), 110);
+  setTimeout(() => el.classList.remove('active'), 95);
 }
 
 function triggerAtk(e) {
   if (e) e.preventDefault();
-  getAudio();
+  ensureAudio();
   input.atkPressed = true;
   const el = document.getElementById('btnAtk');
   el.classList.add('active');
-  setTimeout(() => el.classList.remove('active'), 110);
+  setTimeout(() => el.classList.remove('active'), 95);
 }
 
-document.getElementById('btnJump').addEventListener('touchstart', triggerJump, { passive: false });
-document.getElementById('btnJump').addEventListener('mousedown', triggerJump);
-
-document.getElementById('btnAtk').addEventListener('touchstart', triggerAtk, { passive: false });
-document.getElementById('btnAtk').addEventListener('mousedown', triggerAtk);
+document.getElementById('btnJump').addEventListener('pointerdown', triggerJump);
+document.getElementById('btnAtk').addEventListener('pointerdown', triggerAtk);
 
 window.addEventListener('keydown', (e) => {
-  getAudio();
+  ensureAudio();
   if (e.code === 'ArrowLeft' || e.code === 'KeyA') {
-    activeHoldPointers.left.add('key');
+    heldPointers.left.add('key');
     syncHoldKey('left');
   }
   if (e.code === 'ArrowRight' || e.code === 'KeyD') {
-    activeHoldPointers.right.add('key');
+    heldPointers.right.add('key');
     syncHoldKey('right');
   }
   if (e.code === 'ArrowDown' || e.code === 'KeyS') {
-    activeHoldPointers.down.add('key');
+    heldPointers.down.add('key');
     syncHoldKey('down');
   }
   if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') {
@@ -1008,15 +963,15 @@ window.addEventListener('keydown', (e) => {
 
 window.addEventListener('keyup', (e) => {
   if (e.code === 'ArrowLeft' || e.code === 'KeyA') {
-    activeHoldPointers.left.delete('key');
+    heldPointers.left.delete('key');
     syncHoldKey('left');
   }
   if (e.code === 'ArrowRight' || e.code === 'KeyD') {
-    activeHoldPointers.right.delete('key');
+    heldPointers.right.delete('key');
     syncHoldKey('right');
   }
   if (e.code === 'ArrowDown' || e.code === 'KeyS') {
-    activeHoldPointers.down.delete('key');
+    heldPointers.down.delete('key');
     syncHoldKey('down');
   }
 });
@@ -1045,20 +1000,20 @@ function togglePauseMenu() {
 }
 
 document.getElementById('btnPause').addEventListener('click', () => {
-  getAudio();
+  ensureAudio();
   togglePauseMenu();
 });
 
 document.querySelectorAll('.lvl-btn').forEach((btn) => {
   btn.addEventListener('click', () => {
-    getAudio();
+    ensureAudio();
     const chosen = Number(btn.dataset.lvl);
     startLevel(chosen, true);
   });
 });
 
 document.getElementById('btnReplayMusic').addEventListener('click', () => {
-  getAudio();
+  ensureAudio();
   state.playingViolin = true;
   state.violinTimer = 2.6;
   playViolinMelody(state.notes, totalNotesInLevel);
@@ -1071,7 +1026,7 @@ document.getElementById('btnReplayMusic').addEventListener('click', () => {
 });
 
 ovBtn.addEventListener('click', () => {
-  getAudio();
+  ensureAudio();
   if (state.screen === 'cover') {
     startLevel(1, true);
   } else if (state.screen === 'pause') {
@@ -1090,7 +1045,7 @@ ovBtn.addEventListener('click', () => {
 });
 
 ovExtraBtn.addEventListener('click', () => {
-  getAudio();
+  ensureAudio();
   state.playingViolin = true;
   state.violinTimer = 2.8;
   playViolinMelody(state.notes, totalNotesInLevel);
@@ -1150,6 +1105,7 @@ function hurtPlayer() {
 }
 
 function collectNote(x, y, symbol = '♪') {
+  if (state.notes >= totalNotesInLevel) return;
   const idx = state.notes;
   state.notes += 1;
   playNoteSound(idx);
@@ -1158,6 +1114,7 @@ function collectNote(x, y, symbol = '♪') {
 }
 
 function spawnBurst(x, y, color, count = 8) {
+  if (state.particles.length > 60) return;
   for (let i = 0; i < count; i++) {
     const angle = (Math.PI * 2 * i) / count + 0.3;
     const spd = 110 + (i % 3) * 55;
@@ -1179,7 +1136,7 @@ function damageEnemy(en, amount = 1) {
   en.flashTimer = 0.14;
   if (en.hp <= 0) {
     en.alive = false;
-    spawnBurst(en.x + en.w / 2, en.y + en.h / 2, en.kind === 'arkashaRifle' ? '#ff5252' : '#ffab40', 10);
+    spawnBurst(en.x + en.w / 2, en.y + en.h / 2, en.kind === 'arkashaRifle' ? '#ff5252' : '#ffab40', 8);
     state.popups.push({
       x: en.x + en.w / 2,
       y: en.y - 10,
@@ -1188,7 +1145,7 @@ function damageEnemy(en, amount = 1) {
     });
     beep(420, 0.12, 'triangle', 0.11);
   } else {
-    spawnBurst(en.x + en.w / 2, en.y + en.h * 0.4, '#ffd54f', 5);
+    spawnBurst(en.x + en.w / 2, en.y + en.h * 0.4, '#ffd54f', 4);
     beep(260, 0.08, 'square', 0.08);
   }
 }
@@ -1199,7 +1156,7 @@ function breakBlock(b) {
   beep(280, 0.11, 'square', 0.1);
 
   const color = b.type === 'noteBlock' ? '#ffca28' : '#9c785c';
-  spawnBurst(b.x + b.w / 2, b.y + b.h / 2, color, 8);
+  spawnBurst(b.x + b.w / 2, b.y + b.h / 2, color, 6);
 
   if (b.hasNote) {
     b.hasNote = false;
@@ -1256,12 +1213,6 @@ function fireEnemyRifle(en) {
 
 function update(dt) {
   const cfg = LEVELS[currentLevel];
-
-  const hasTouchHold = [...activeHoldPointers.left, ...activeHoldPointers.right, ...activeHoldPointers.down]
-    .some((id) => String(id).startsWith('t_'));
-  if (hasTouchHold && performance.now() - lastTouchHeartbeat > 1200) {
-    clearAllHolds();
-  }
 
   if (state.playingViolin) {
     state.violinTimer -= dt;
@@ -1464,7 +1415,6 @@ function update(dt) {
 
     if (en.kind === 'arkashaRifle' && dist < 500) {
       en.facing = dx >= 0 ? 1 : -1;
-      // Подъём/опускание автомата в диапазоне от -42° до +42°
       const rawPitch = Math.atan2(dy, Math.abs(dx));
       const targetAim = Math.max(-0.72, Math.min(0.72, rawPitch));
       en.aimAngle += (targetAim - en.aimAngle) * Math.min(1, dt * 8);
@@ -1536,7 +1486,7 @@ function update(dt) {
   state.camX += (targetCam - state.camX) * Math.min(1, dt * 8);
 }
 
-function drawBackground() {
+function drawBackground(nowSec) {
   const cfg = LEVELS[currentLevel];
   const sky = ctx.createLinearGradient(0, 0, 0, GROUND_Y);
   sky.addColorStop(0, cfg.skyTop);
@@ -1549,7 +1499,7 @@ function drawBackground() {
   ctx.fillRect(0, GROUND_Y - 12, W, H - GROUND_Y + 12);
   ctx.fillStyle = '#80d8ff';
   for (let x = 0; x < W; x += 48) {
-    const waveOffset = Math.sin((x + performance.now() * 0.08) * 0.05) * 4;
+    const waveOffset = Math.sin((x + nowSec * 80) * 0.05) * 4;
     ctx.beginPath();
     ctx.ellipse(x + 24, GROUND_Y + 18 + waveOffset, 14, 4, 0, 0, Math.PI * 2);
     ctx.fill();
@@ -1826,7 +1776,6 @@ function drawRealisticRifle(x, y, angle, recoil, flash) {
   ctx.rotate(angle);
   ctx.translate(-recoil, 0);
 
-  // Приклад и цевьё (тёмно-деревянный/графитовый акцент)
   ctx.fillStyle = '#5d4037';
   ctx.strokeStyle = '#1c1c1c';
   ctx.lineWidth = 1.8;
@@ -1839,12 +1788,10 @@ function drawRealisticRifle(x, y, angle, recoil, flash) {
   ctx.fill();
   ctx.stroke();
 
-  // Ствольная коробка автомата
   ctx.fillStyle = '#263238';
   ctx.fillRect(-2, -5, 20, 7);
   ctx.strokeRect(-2, -5, 20, 7);
 
-  // Изогнутый магазин
   ctx.fillStyle = '#37474f';
   ctx.beginPath();
   ctx.moveTo(7, 2);
@@ -1855,21 +1802,17 @@ function drawRealisticRifle(x, y, angle, recoil, flash) {
   ctx.fill();
   ctx.stroke();
 
-  // Ствол и газоотводная трубка
   ctx.fillStyle = '#455a64';
   ctx.fillRect(18, -3, 16, 3.5);
   ctx.strokeRect(18, -3, 16, 3.5);
 
-  // Дульный тормоз
   ctx.fillStyle = '#212121';
   ctx.fillRect(34, -4, 4, 5.5);
 
-  // Мушка / прицел сверху
   ctx.fillStyle = '#111';
   ctx.fillRect(3, -7, 3, 2);
   ctx.fillRect(31, -6.5, 2.5, 3.5);
 
-  // Вспышка у ствола
   if (flash) {
     ctx.fillStyle = '#fff59d';
     ctx.beginPath();
@@ -1892,7 +1835,6 @@ function drawEnemyArkasha(en) {
   ctx.translate(cx, by);
   ctx.scale(en.facing, 1);
 
-  // Маркер врага над головой
   ctx.fillStyle = 'rgba(229, 57, 53, 0.92)';
   ctx.beginPath();
   ctx.arc(0, -110, 7, 0, Math.PI * 2);
@@ -1911,7 +1853,6 @@ function drawEnemyArkasha(en) {
     ctx.fillRect(-bw / 2 + 1, -122, (bw - 2) * ratio, bh - 2);
   }
 
-  // Фигура врага-Аркаши
   ctx.strokeStyle = '#111';
   ctx.lineWidth = 2.5;
 
@@ -1947,10 +1888,8 @@ function drawEnemyArkasha(en) {
   ctx.fill();
   ctx.stroke();
 
-  // Автомат, который поднимается и опускается
   drawRealisticRifle(4, -44, en.aimAngle, en.recoil, en.muzzleTimer > 0);
 
-  // Руки стрелка на цевье и рукояти
   ctx.fillStyle = '#263238';
   ctx.beginPath();
   ctx.arc(8, -42, 6, 0, Math.PI * 2);
@@ -1966,9 +1905,9 @@ function drawEnemyArkasha(en) {
   ctx.restore();
 }
 
-function drawNotesAndEnemies() {
+function drawNotesAndEnemies(nowSec) {
   const cfg = LEVELS[currentLevel];
-  const pulse = Math.sin(performance.now() * 0.008) * 3;
+  const pulse = Math.sin(nowSec * 8) * 3;
   for (const n of state.worldNotes) {
     if (n.taken) continue;
     const x = n.x - state.camX;
@@ -2015,7 +1954,6 @@ function drawNotesAndEnemies() {
     ctx.fill();
   }
 
-  // Шары игрока
   for (const pr of state.projectiles) {
     const x = pr.x - state.camX;
     ctx.fillStyle = '#ffd54f';
@@ -2027,7 +1965,6 @@ function drawNotesAndEnemies() {
     ctx.stroke();
   }
 
-  // Пули/шары из автомата врага
   for (const epr of state.enemyProjectiles) {
     const x = epr.x - state.camX;
     ctx.fillStyle = '#ff5252';
@@ -2055,7 +1992,7 @@ function drawNotesAndEnemies() {
   ctx.stroke();
 }
 
-function drawArkashaHero() {
+function drawArkashaHero(nowSec) {
   const p = state.player;
   if (state.invuln > 0 && Math.floor(state.invuln * 16) % 2 === 0) return;
 
@@ -2121,7 +2058,7 @@ function drawArkashaHero() {
   }
 
   if (state.playingViolin) {
-    const bowSwing = Math.sin(performance.now() * 0.022) * 10;
+    const bowSwing = Math.sin(nowSec * 22) * 10;
     ctx.save();
     ctx.translate(16, -54);
     ctx.rotate(-0.35);
@@ -2160,13 +2097,13 @@ function drawArkashaHero() {
   ctx.globalAlpha = 1;
 }
 
-function render() {
-  drawBackground();
+function render(nowSec) {
+  drawBackground(nowSec);
   for (const t of trees) drawTree(t);
   drawGround();
   drawBlocksAndStumps();
-  drawNotesAndEnemies();
-  drawArkashaHero();
+  drawNotesAndEnemies(nowSec);
+  drawArkashaHero(nowSec);
 }
 
 let lastTime = performance.now();
@@ -2174,7 +2111,7 @@ function loop(now) {
   const dt = Math.min(0.05, (now - lastTime) / 1000);
   lastTime = now;
   update(dt);
-  render();
+  render(now / 1000);
   requestAnimationFrame(loop);
 }
 updateHud();
