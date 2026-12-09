@@ -163,7 +163,7 @@ canvas{
   background:rgba(255,193,7,.65);
   transform:scale(.95);
 }
-#btnAtk{width:46px;height:46px;font-size:18px;margin-bottom:4px}
+#btnAtk{width:48px;height:48px;font-size:16px;margin-bottom:4px}
 #btnJump{width:64px;height:64px;font-size:13px;letter-spacing:.5px}
 
 .overlay{
@@ -303,7 +303,7 @@ canvas{
   </div>
 
   <div class="actions">
-    <button class="act-btn" id="btnAtk" title="Сломать блок / Атака">●</button>
+    <button class="act-btn" id="btnAtk" title="Стрелять шарами / из автомата">🔫</button>
     <button class="act-btn" id="btnJump" title="Прыжок">JUMP</button>
   </div>
 
@@ -312,7 +312,7 @@ canvas{
     <h1 class="cover-title">АРКАША</h1>
     <div class="cover-sub" id="ovSub">ПРИКЛЮЧЕНИЕ</div>
     <p class="cover-quest" id="ovDesc">
-      Пройди 3 уровня, ломай блоки, обходи запреты и собери все ноты, чтобы Аркаша сыграл на скрипке!
+      Стреляй шарами и из автомата, побеждай врагов-Аркаш на 2 и 3 уровнях и собери все ноты!
     </p>
     <div class="level-picker" id="levelPicker" style="display:none">
       <button class="lvl-btn active" data-lvl="1">Уровень 1</button>
@@ -326,8 +326,8 @@ canvas{
 
 <script>
 const HERO_PHOTO_CANDIDATES = [
+  './16AB0572-A7D9-43C4-BB91-D3C9EA636BBA.png',
   './85344828-310F-4175-AB43-D2FBC4763072.png',
-  './4A5796F3-AB22-4D89-A3C0-51FAF7408C54.png',
   './arkasha.png'
 ];
 
@@ -354,10 +354,10 @@ function cutOutArkashaFromPhoto(rawImg) {
   const cw = rawImg.naturalWidth;
   const ch = rawImg.naturalHeight;
 
-  const sx = Math.floor(cw * 0.30);
-  const sy = Math.floor(ch * 0.15);
-  const sw = Math.floor(cw * 0.40);
-  const sh = Math.floor(ch * 0.72);
+  const sx = Math.floor(cw * 0.24);
+  const sy = Math.floor(ch * 0.06);
+  const sw = Math.floor(cw * 0.52);
+  const sh = Math.floor(ch * 0.89);
 
   const off = document.createElement('canvas');
   off.width = sw;
@@ -371,17 +371,18 @@ function cutOutArkashaFromPhoto(rawImg) {
   const skyR = d[0], skyG = d[1], skyB = d[2];
 
   const isProtected = (r, g, b) => {
-    const isSkinOrHair = r > g + 10 && r > 75 && g > 40;
-    const isWhiteShoeOrGlove = r > 195 && g > 195 && b > 195;
-    return isSkinOrHair || isWhiteShoeOrGlove;
+    const isSkinOrHair = r > g + 10 && r > 70 && g > 38;
+    const isWhiteShoeOrLogo = r > 205 && g > 205 && b > 205;
+    const isDarkOutfitOrRifle = r < 68 && g < 68 && b < 75 && (r + g + b) > 12;
+    return isSkinOrHair || isWhiteShoeOrLogo || isDarkOutfitOrRifle;
   };
 
   const isBgPixel = (idx) => {
     const r = d[idx], g = d[idx + 1], b = d[idx + 2];
     if (isProtected(r, g, b)) return false;
-    const isGreenGrass = g > r + 18 && g > b + 20 && g > 95;
-    const isBlueMountainOrSky = b > r + 24 && b > 110;
-    const closeToCorner = Math.hypot(r - skyR, g - skyG, b - skyB) < 68;
+    const isGreenGrass = g > r + 14 && g > b + 16 && g > 85;
+    const isBlueMountainOrSky = b > r + 20 && b > 105;
+    const closeToCorner = Math.hypot(r - skyR, g - skyG, b - skyB) < 74;
     return isGreenGrass || isBlueMountainOrSky || closeToCorner;
   };
 
@@ -452,6 +453,26 @@ function beep(freq, dur, type = 'sine', vol = 0.12) {
   gain.connect(ac.destination);
   osc.start(now);
   osc.stop(now + dur);
+}
+
+function playRifleShot(isEnemy = false) {
+  const ac = getAudio();
+  if (!ac) return;
+  const now = ac.currentTime;
+
+  const osc = ac.createOscillator();
+  const gain = ac.createGain();
+  osc.type = isEnemy ? 'square' : 'sawtooth';
+  osc.frequency.setValueAtTime(isEnemy ? 175 : 225, now);
+  osc.frequency.exponentialRampToValueAtTime(52, now + 0.085);
+
+  gain.gain.setValueAtTime(isEnemy ? 0.075 : 0.13, now);
+  gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+
+  osc.connect(gain);
+  gain.connect(ac.destination);
+  osc.start(now);
+  osc.stop(now + 0.095);
 }
 
 const NOTE_SCALE = [261.63, 293.66, 329.63, 349.23, 392.00, 440.00, 493.88, 523.25, 587.33, 659.25, 698.46, 783.99];
@@ -577,10 +598,10 @@ const LEVELS = {
       { x: 2865, y: 365, r: 18, style: 'sixteenth' }
     ],
     enemies: [
-      { x: 560, y: GROUND_Y - 34, w: 42, h: 34, vx: -65, minX: 390, maxX: 640 },
-      { x: 1180, y: GROUND_Y - 34, w: 42, h: 34, vx: -75, minX: 1020, maxX: 1430 },
-      { x: 1940, y: GROUND_Y - 34, w: 42, h: 34, vx: -85, minX: 1600, maxX: 2280 },
-      { x: 2680, y: GROUND_Y - 34, w: 42, h: 34, vx: -90, minX: 2470, maxX: 2980 }
+      { x: 560, y: GROUND_Y - 34, w: 42, h: 34, vx: -65, minX: 390, maxX: 640, kind: 'crab', hp: 1 },
+      { x: 1180, y: GROUND_Y - 34, w: 42, h: 34, vx: -75, minX: 1020, maxX: 1430, kind: 'crab', hp: 1 },
+      { x: 1940, y: GROUND_Y - 34, w: 42, h: 34, vx: -85, minX: 1600, maxX: 2280, kind: 'crab', hp: 1 },
+      { x: 2680, y: GROUND_Y - 34, w: 42, h: 34, vx: -90, minX: 2470, maxX: 2980, kind: 'crab', hp: 1 }
     ]
   },
   2: {
@@ -629,11 +650,11 @@ const LEVELS = {
       { x: 2910, y: 350, r: 18, style: 'sixteenth' }
     ],
     enemies: [
-      { x: 480, y: GROUND_Y - 34, w: 42, h: 34, vx: -85, minX: 300, maxX: 560 },
-      { x: 1030, y: GROUND_Y - 34, w: 42, h: 34, vx: -95, minX: 880, maxX: 1190 },
-      { x: 1840, y: GROUND_Y - 34, w: 42, h: 34, vx: -105, minX: 1620, maxX: 2070 },
-      { x: 2420, y: GROUND_Y - 34, w: 42, h: 34, vx: -105, minX: 2260, maxX: 2650 },
-      { x: 2980, y: GROUND_Y - 34, w: 42, h: 34, vx: -115, minX: 2730, maxX: 3220 }
+      { x: 480, y: GROUND_Y - 96, w: 54, h: 96, vx: -65, minX: 300, maxX: 540, kind: 'arkashaRifle', hp: 2, fireCooldown: 1.4 },
+      { x: 1030, y: GROUND_Y - 34, w: 42, h: 34, vx: -95, minX: 880, maxX: 1190, kind: 'crab', hp: 1 },
+      { x: 1840, y: GROUND_Y - 96, w: 54, h: 96, vx: -75, minX: 1620, maxX: 2050, kind: 'arkashaRifle', hp: 2, fireCooldown: 1.7 },
+      { x: 2420, y: GROUND_Y - 34, w: 42, h: 34, vx: -105, minX: 2260, maxX: 2650, kind: 'crab', hp: 1 },
+      { x: 3020, y: GROUND_Y - 96, w: 54, h: 96, vx: -80, minX: 2740, maxX: 3220, kind: 'arkashaRifle', hp: 2, fireCooldown: 1.5 }
     ]
   },
   3: {
@@ -684,11 +705,11 @@ const LEVELS = {
       { x: 3230, y: 350, r: 18, style: 'sixteenth' }
     ],
     enemies: [
-      { x: 450, y: GROUND_Y - 34, w: 42, h: 34, vx: -105, minX: 290, maxX: 520 },
-      { x: 990, y: GROUND_Y - 34, w: 42, h: 34, vx: -115, minX: 850, maxX: 1130 },
-      { x: 1720, y: GROUND_Y - 34, w: 42, h: 34, vx: -120, minX: 1550, maxX: 1940 },
-      { x: 2440, y: GROUND_Y - 34, w: 42, h: 34, vx: -125, minX: 2280, maxX: 2610 },
-      { x: 3180, y: GROUND_Y - 34, w: 42, h: 34, vx: -130, minX: 3010, maxX: 3420 }
+      { x: 450, y: GROUND_Y - 96, w: 54, h: 96, vx: -80, minX: 290, maxX: 500, kind: 'arkashaRifle', hp: 2, fireCooldown: 1.25 },
+      { x: 990, y: GROUND_Y - 34, w: 42, h: 34, vx: -115, minX: 850, maxX: 1130, kind: 'crab', hp: 1 },
+      { x: 1720, y: GROUND_Y - 96, w: 54, h: 96, vx: -90, minX: 1550, maxX: 1920, kind: 'arkashaRifle', hp: 2, fireCooldown: 1.35 },
+      { x: 2440, y: GROUND_Y - 96, w: 54, h: 96, vx: -90, minX: 2280, maxX: 2590, kind: 'arkashaRifle', hp: 2, fireCooldown: 1.2 },
+      { x: 3200, y: GROUND_Y - 96, w: 54, h: 96, vx: -95, minX: 3020, maxX: 3420, kind: 'arkashaRifle', hp: 3, fireCooldown: 1.1 }
     ]
   }
 };
@@ -712,7 +733,14 @@ function buildLevelEntities(lvlNum) {
     barriers: cfg.barriers.map((bar) => ({ ...bar })),
     stumps: cfg.stumps.map((s) => ({ ...s })),
     worldNotes: cfg.notes.map((n) => ({ ...n, taken: false })),
-    enemies: cfg.enemies.map((en) => ({ ...en, alive: true }))
+    enemies: cfg.enemies.map((en) => ({
+      ...en,
+      alive: true,
+      maxHp: en.hp || 1,
+      facing: en.vx < 0 ? -1 : 1,
+      fireTimer: en.fireCooldown || 1.5,
+      flashTimer: 0
+    }))
   };
 }
 
@@ -729,6 +757,8 @@ let state = {
   invuln: 0,
   playingViolin: false,
   violinTimer: 0,
+  muzzleFlashTimer: 0,
+  recoilOffset: 0,
   player: {
     x: 180,
     y: GROUND_Y - 96,
@@ -745,27 +775,36 @@ let state = {
   ...buildLevelEntities(1),
   particles: [],
   projectiles: [],
+  enemyProjectiles: [],
   popups: []
 };
 
-const input = { left: false, right: false, down: false, jumpPressed: false, atkPressed: false };
-const activeHoldPointers = { left: new Set(), right: new Set(), down: new Set() };
+const input = { left: false, right: false, down: false, firing: false, jumpPressed: false };
+const activeHoldPointers = { left: new Set(), right: new Set(), down: new Set(), fire: new Set() };
 let lastTouchHeartbeat = 0;
 
 function clearAllHolds() {
   activeHoldPointers.left.clear();
   activeHoldPointers.right.clear();
   activeHoldPointers.down.clear();
+  activeHoldPointers.fire.clear();
   input.left = false;
   input.right = false;
   input.down = false;
-  ['btnLeft', 'btnRight', 'btnDown'].forEach((id) => {
+  input.firing = false;
+  ['btnLeft', 'btnRight', 'btnDown', 'btnAtk'].forEach((id) => {
     const el = document.getElementById(id);
     if (el) el.classList.remove('active');
   });
 }
 
 function syncHoldKey(key) {
+  if (key === 'fire') {
+    input.firing = activeHoldPointers.fire.size > 0;
+    const el = document.getElementById('btnAtk');
+    if (el) el.classList.toggle('active', input.firing);
+    return;
+  }
   input[key] = activeHoldPointers[key].size > 0;
   const btnId = key === 'left' ? 'btnLeft' : key === 'right' ? 'btnRight' : 'btnDown';
   const el = document.getElementById(btnId);
@@ -796,6 +835,8 @@ function startLevel(lvlNum, startPlaying = true) {
     invuln: 0,
     playingViolin: false,
     violinTimer: 0,
+    muzzleFlashTimer: 0,
+    recoilOffset: 0,
     player: {
       x: 180,
       y: GROUND_Y - 96,
@@ -812,6 +853,7 @@ function startLevel(lvlNum, startPlaying = true) {
     ...buildLevelEntities(currentLevel),
     particles: [],
     projectiles: [],
+    enemyProjectiles: [],
     popups: []
   };
 
@@ -824,7 +866,7 @@ function startLevel(lvlNum, startPlaying = true) {
     overlay.className = 'overlay cover-mode show';
     ovBadge.textContent = 'Музыкальное приключение • 3 уровня';
     ovSub.textContent = cfg.name.toUpperCase();
-    ovDesc.textContent = 'Пройди 3 уровня, ломай блоки, обходи запреты и собери все ноты, чтобы Аркаша сыграл на скрипке!';
+    ovDesc.textContent = 'Стреляй шарами и из автомата, побеждай врагов-Аркаш на 2 и 3 уровнях и собери все ноты!';
     ovBtn.textContent = 'Начать приключение';
   }
   updateHud();
@@ -912,9 +954,11 @@ window.addEventListener('mouseup', () => {
   activeHoldPointers.left.delete('mouse');
   activeHoldPointers.right.delete('mouse');
   activeHoldPointers.down.delete('mouse');
+  activeHoldPointers.fire.delete('mouse');
   syncHoldKey('left');
   syncHoldKey('right');
   syncHoldKey('down');
+  syncHoldKey('fire');
 });
 window.addEventListener('blur', () => clearAllHolds());
 document.addEventListener('visibilitychange', () => {
@@ -924,6 +968,7 @@ document.addEventListener('visibilitychange', () => {
 bindHoldButton('btnLeft', 'left');
 bindHoldButton('btnRight', 'right');
 bindHoldButton('btnDown', 'down');
+bindHoldButton('btnAtk', 'fire');
 
 function triggerJump(e) {
   if (e) e.preventDefault();
@@ -934,20 +979,8 @@ function triggerJump(e) {
   setTimeout(() => el.classList.remove('active'), 110);
 }
 
-function triggerAtk(e) {
-  if (e) e.preventDefault();
-  getAudio();
-  input.atkPressed = true;
-  const el = document.getElementById('btnAtk');
-  el.classList.add('active');
-  setTimeout(() => el.classList.remove('active'), 110);
-}
-
 document.getElementById('btnJump').addEventListener('touchstart', triggerJump, { passive: false });
 document.getElementById('btnJump').addEventListener('mousedown', triggerJump);
-
-document.getElementById('btnAtk').addEventListener('touchstart', triggerAtk, { passive: false });
-document.getElementById('btnAtk').addEventListener('mousedown', triggerAtk);
 
 window.addEventListener('keydown', (e) => {
   getAudio();
@@ -963,11 +996,12 @@ window.addEventListener('keydown', (e) => {
     activeHoldPointers.down.add('key');
     syncHoldKey('down');
   }
+  if (e.code === 'KeyE' || e.code === 'KeyF' || e.code === 'KeyZ') {
+    activeHoldPointers.fire.add('key');
+    syncHoldKey('fire');
+  }
   if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') {
     if (!e.repeat) input.jumpPressed = true;
-  }
-  if (e.code === 'KeyE' || e.code === 'KeyF' || e.code === 'KeyZ') {
-    if (!e.repeat) input.atkPressed = true;
   }
   if (e.code === 'Escape' || e.code === 'KeyP') togglePauseMenu();
 });
@@ -984,6 +1018,10 @@ window.addEventListener('keyup', (e) => {
   if (e.code === 'ArrowDown' || e.code === 'KeyS') {
     activeHoldPointers.down.delete('key');
     syncHoldKey('down');
+  }
+  if (e.code === 'KeyE' || e.code === 'KeyF' || e.code === 'KeyZ') {
+    activeHoldPointers.fire.delete('key');
+    syncHoldKey('fire');
   }
 });
 
@@ -1123,25 +1161,49 @@ function collectNote(x, y, symbol = '♪') {
   updateHud();
 }
 
+function spawnBurst(x, y, color, count = 8) {
+  for (let i = 0; i < count; i++) {
+    const angle = (Math.PI * 2 * i) / count + 0.3;
+    const spd = 110 + (i % 3) * 55;
+    state.particles.push({
+      x,
+      y,
+      vx: Math.cos(angle) * spd,
+      vy: Math.sin(angle) * spd - 120,
+      size: 6 + (i % 3) * 3,
+      color,
+      life: 0.55
+    });
+  }
+}
+
+function damageEnemy(en, amount = 1) {
+  if (!en.alive) return;
+  en.hp -= amount;
+  en.flashTimer = 0.14;
+  if (en.hp <= 0) {
+    en.alive = false;
+    spawnBurst(en.x + en.w / 2, en.y + en.h / 2, en.kind === 'arkashaRifle' ? '#ff5252' : '#ffab40', 10);
+    state.popups.push({
+      x: en.x + en.w / 2,
+      y: en.y - 10,
+      text: '★',
+      life: 0.75
+    });
+    beep(420, 0.12, 'triangle', 0.11);
+  } else {
+    spawnBurst(en.x + en.w / 2, en.y + en.h * 0.4, '#ffd54f', 5);
+    beep(260, 0.08, 'square', 0.08);
+  }
+}
+
 function breakBlock(b) {
   if (b.broken) return;
   b.broken = true;
   beep(280, 0.11, 'square', 0.1);
 
   const color = b.type === 'noteBlock' ? '#ffca28' : '#9c785c';
-  for (let i = 0; i < 8; i++) {
-    const angle = (Math.PI * 2 * i) / 8 + 0.3;
-    const spd = 110 + (i % 3) * 55;
-    state.particles.push({
-      x: b.x + b.w / 2,
-      y: b.y + b.h / 2,
-      vx: Math.cos(angle) * spd,
-      vy: Math.sin(angle) * spd - 120,
-      size: 7 + (i % 3) * 3,
-      color,
-      life: 0.55
-    });
-  }
+  spawnBurst(b.x + b.w / 2, b.y + b.h / 2, color, 8);
 
   if (b.hasNote) {
     b.hasNote = false;
@@ -1159,10 +1221,53 @@ function getActiveBarriers() {
   return state.barriers.filter((bar) => state.notes < bar.reqNotes);
 }
 
+function fireAssaultRifle(p) {
+  p.atkCooldown = 0.16;
+  state.muzzleFlashTimer = 0.06;
+  state.recoilOffset = 6;
+  playRifleShot(false);
+
+  const muzzleX = p.facing > 0 ? p.x + p.w + 18 : p.x - 18;
+  const muzzleY = p.y + p.h * (p.ducking ? 0.64 : 0.54);
+
+  state.projectiles.push({
+    x: muzzleX,
+    y: muzzleY,
+    vx: p.facing * 760,
+    r: 7,
+    life: 1.05
+  });
+
+  state.particles.push({
+    x: muzzleX,
+    y: muzzleY,
+    vx: p.facing * 90,
+    vy: -60,
+    size: 4,
+    color: '#ffe082',
+    life: 0.25
+  });
+}
+
+function fireEnemyShot(en) {
+  const dir = en.facing >= 0 ? 1 : -1;
+  const muzzleX = dir > 0 ? en.x + en.w + 14 : en.x - 14;
+  const muzzleY = en.y + en.h * 0.54;
+  playRifleShot(true);
+
+  state.enemyProjectiles.push({
+    x: muzzleX,
+    y: muzzleY,
+    vx: dir * 370,
+    r: 7,
+    life: 2.1
+  });
+}
+
 function update(dt) {
   const cfg = LEVELS[currentLevel];
 
-  const hasTouchHold = [...activeHoldPointers.left, ...activeHoldPointers.right, ...activeHoldPointers.down]
+  const hasTouchHold = [...activeHoldPointers.left, ...activeHoldPointers.right, ...activeHoldPointers.down, ...activeHoldPointers.fire]
     .some((id) => String(id).startsWith('t_'));
   if (hasTouchHold && performance.now() - lastTouchHeartbeat > 1200) {
     clearAllHolds();
@@ -1171,6 +1276,13 @@ function update(dt) {
   if (state.playingViolin) {
     state.violinTimer -= dt;
     if (state.violinTimer <= 0) state.playingViolin = false;
+  }
+
+  if (state.muzzleFlashTimer > 0) {
+    state.muzzleFlashTimer = Math.max(0, state.muzzleFlashTimer - dt);
+  }
+  if (state.recoilOffset > 0) {
+    state.recoilOffset = Math.max(0, state.recoilOffset - dt * 36);
   }
 
   for (let i = state.particles.length - 1; i >= 0; i--) {
@@ -1221,18 +1333,9 @@ function update(dt) {
   }
   input.jumpPressed = false;
 
-  if (input.atkPressed && p.atkCooldown <= 0) {
-    p.atkCooldown = 0.28;
-    beep(560, 0.08, 'triangle', 0.1);
-    state.projectiles.push({
-      x: p.x + (p.facing > 0 ? p.w + 4 : -14),
-      y: p.y + p.h * 0.56,
-      vx: p.facing * 510,
-      r: 8,
-      life: 1.1
-    });
+  if (input.firing && p.atkCooldown <= 0) {
+    fireAssaultRifle(p);
   }
-  input.atkPressed = false;
 
   p.vy += 1450 * dt;
 
@@ -1328,6 +1431,7 @@ function update(dt) {
     }
   }
 
+  // Пули/шары игрока
   for (let i = state.projectiles.length - 1; i >= 0; i--) {
     const pr = state.projectiles[i];
     pr.x += pr.vx * dt;
@@ -1354,36 +1458,70 @@ function update(dt) {
     for (const en of state.enemies) {
       if (!en.alive) continue;
       if (pr.x + pr.r > en.x && pr.x - pr.r < en.x + en.w && pr.y + pr.r > en.y && pr.y - pr.r < en.y + en.h) {
-        en.alive = false;
+        damageEnemy(en, 1);
         state.projectiles.splice(i, 1);
-        beep(320, 0.1, 'square', 0.09);
         break;
       }
     }
   }
 
+  // Враги и стрельба Аркаш с автоматом
   for (const en of state.enemies) {
     if (!en.alive) continue;
-    en.x += en.vx * dt;
-    if (en.x <= en.minX) {
-      en.x = en.minX;
-      en.vx = Math.abs(en.vx);
-    } else if (en.x + en.w >= en.maxX) {
-      en.x = en.maxX - en.w;
-      en.vx = -Math.abs(en.vx);
+    if (en.flashTimer > 0) en.flashTimer = Math.max(0, en.flashTimer - dt);
+
+    const distToPlayer = Math.abs((p.x + p.w / 2) - (en.x + en.w / 2));
+    if (en.kind === 'arkashaRifle' && distToPlayer < 480) {
+      en.facing = (p.x + p.w / 2) >= (en.x + en.w / 2) ? 1 : -1;
+      en.fireTimer -= dt;
+      if (en.fireTimer <= 0) {
+        en.fireTimer = en.fireCooldown || 1.45;
+        fireEnemyShot(en);
+      }
+    } else {
+      en.x += en.vx * dt;
+      if (en.x <= en.minX) {
+        en.x = en.minX;
+        en.vx = Math.abs(en.vx);
+      } else if (en.x + en.w >= en.maxX) {
+        en.x = en.maxX - en.w;
+        en.vx = -Math.abs(en.vx);
+      }
+      en.facing = en.vx >= 0 ? 1 : -1;
     }
 
     const hitX = p.x + p.w - 6 > en.x && p.x + 6 < en.x + en.w;
     const hitY = p.y + p.h > en.y && p.y < en.y + en.h;
     if (hitX && hitY) {
-      const stomping = p.vy > 0 && prevBottom <= en.y + 16;
+      const stomping = p.vy > 0 && prevBottom <= en.y + 20;
       if (stomping) {
-        en.alive = false;
+        damageEnemy(en, en.hp);
         p.vy = -450;
-        beep(480, 0.1, 'triangle', 0.1);
       } else {
         hurtPlayer();
       }
+    }
+  }
+
+  // Вражеские шары/пули от Аркаш с автоматом
+  for (let i = state.enemyProjectiles.length - 1; i >= 0; i--) {
+    const epr = state.enemyProjectiles[i];
+    epr.x += epr.vx * dt;
+    epr.life -= dt;
+    if (epr.life <= 0) {
+      state.enemyProjectiles.splice(i, 1);
+      continue;
+    }
+
+    const hitPlayer =
+      epr.x + epr.r > p.x + 6 &&
+      epr.x - epr.r < p.x + p.w - 6 &&
+      epr.y + epr.r > p.y + 8 &&
+      epr.y - epr.r < p.y + p.h - 4;
+
+    if (hitPlayer) {
+      state.enemyProjectiles.splice(i, 1);
+      hurtPlayer();
     }
   }
 
@@ -1685,6 +1823,59 @@ function drawMusicNoteGlyph(cx, cy, style, scale = 1) {
   ctx.restore();
 }
 
+function drawEnemyArkasha(en) {
+  const cx = en.x + en.w / 2 - state.camX;
+  const by = en.y + en.h;
+
+  ctx.save();
+  ctx.translate(cx, by);
+  ctx.scale(en.facing, 1);
+
+  // Красный маркер противника над головой
+  ctx.fillStyle = 'rgba(229, 57, 53, 0.9)';
+  ctx.beginPath();
+  ctx.arc(0, -112, 8, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = '#fff';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+
+  // Полоска здоровья врага
+  if (en.maxHp > 1) {
+    const bw = 36;
+    const bh = 6;
+    const ratio = Math.max(0, en.hp / en.maxHp);
+    ctx.fillStyle = 'rgba(0,0,0,0.6)';
+    ctx.fillRect(-bw / 2, -126, bw, bh);
+    ctx.fillStyle = '#ff5252';
+    ctx.fillRect(-bw / 2 + 1, -125, (bw - 2) * ratio, bh - 2);
+  }
+
+  if (heroFullSprite && heroFullSprite.complete && heroFullSprite.naturalWidth > 0) {
+    const drawH = 104;
+    const ratio = heroFullSprite.naturalWidth / heroFullSprite.naturalHeight;
+    const drawW = drawH * ratio;
+    ctx.drawImage(heroFullSprite, -drawW / 2, -drawH, drawW, drawH);
+  } else {
+    ctx.fillStyle = '#263238';
+    ctx.fillRect(-16, -64, 32, 56);
+    ctx.fillStyle = '#f2be9b';
+    ctx.beginPath();
+    ctx.arc(0, -78, 20, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#37474f';
+    ctx.fillRect(-6, -46, 34, 7);
+  }
+
+  // Красная подсветка при попадании шаром/пулей
+  if (en.flashTimer > 0) {
+    ctx.fillStyle = 'rgba(255, 82, 82, 0.55)';
+    ctx.fillRect(-26, -104, 52, 104);
+  }
+
+  ctx.restore();
+}
+
 function drawNotesAndEnemies() {
   const cfg = LEVELS[currentLevel];
   const pulse = Math.sin(performance.now() * 0.008) * 3;
@@ -1703,6 +1894,11 @@ function drawNotesAndEnemies() {
 
   for (const en of state.enemies) {
     if (!en.alive) continue;
+    if (en.kind === 'arkashaRifle') {
+      drawEnemyArkasha(en);
+      continue;
+    }
+
     const x = en.x - state.camX;
     const y = en.y;
 
@@ -1729,11 +1925,24 @@ function drawNotesAndEnemies() {
     ctx.fill();
   }
 
+  // Пули/шары игрока
   for (const pr of state.projectiles) {
     const x = pr.x - state.camX;
-    ctx.fillStyle = '#ffd54f';
+    ctx.fillStyle = '#fff176';
     ctx.beginPath();
     ctx.arc(x, pr.y, pr.r, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#ff6f00';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+  }
+
+  // Вражеские пули/шары от Аркаш с автоматом
+  for (const epr of state.enemyProjectiles) {
+    const x = epr.x - state.camX;
+    ctx.fillStyle = '#ff5252';
+    ctx.beginPath();
+    ctx.arc(x, epr.y, epr.r, 0, Math.PI * 2);
     ctx.fill();
     ctx.strokeStyle = '#fff';
     ctx.lineWidth = 2;
@@ -1760,7 +1969,7 @@ function drawArkashaHero() {
   const p = state.player;
   if (state.invuln > 0 && Math.floor(state.invuln * 16) % 2 === 0) return;
 
-  const px = p.x + p.w / 2 - state.camX;
+  const px = p.x + p.w / 2 - state.camX - p.facing * state.recoilOffset;
   const py = p.y + p.h;
   const bob = Math.abs(Math.sin(p.walkPhase)) * 4;
 
@@ -1801,13 +2010,6 @@ function drawArkashaHero() {
     ctx.fill();
     ctx.stroke();
 
-    ctx.fillStyle = '#ffffff';
-    ctx.beginPath();
-    ctx.arc(-23, -33, 8.5, 0, Math.PI * 2);
-    ctx.arc(23, -33, 8.5, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
-
     ctx.fillStyle = '#f2be9b';
     ctx.beginPath();
     ctx.arc(0, -76, 23, 0, Math.PI * 2);
@@ -1819,6 +2021,21 @@ function drawArkashaHero() {
     ctx.arc(0, -88, 18, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
+
+    ctx.fillStyle = '#263238';
+    ctx.fillRect(-6, -46, 34, 7);
+    ctx.fillRect(6, -39, 6, 9);
+  }
+
+  if (state.muzzleFlashTimer > 0) {
+    ctx.fillStyle = '#fff59d';
+    ctx.beginPath();
+    ctx.arc(38, -42, 11, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#ff6d00';
+    ctx.beginPath();
+    ctx.arc(38, -42, 6, 0, Math.PI * 2);
+    ctx.fill();
   }
 
   if (state.playingViolin) {
