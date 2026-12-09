@@ -300,7 +300,7 @@ canvas{
   <div class="hud">
     <div class="hud-left">
       <div class="hearts" id="hearts">❤️❤️❤️</div>
-      <div class="pill lvl">Ур. <span id="lvlVal">1/5</span></div>
+      <div class="pill lvl">Ур. <span id="lvlVal">1/7</span></div>
       <div class="pill">⏱ <span id="timerVal">292</span></div>
       <div class="pill notes">♪ <span id="notesVal">0 / 20</span></div>
     </div>
@@ -322,7 +322,7 @@ canvas{
   </div>
 
   <div class="overlay cover-mode show" id="overlay">
-    <div class="cover-badge" id="ovBadge">Музыкальное приключение • 5 уровней</div>
+    <div class="cover-badge" id="ovBadge">Музыкальное приключение • 7 уровней</div>
     <h1 class="cover-title">АРКАША</h1>
     <div class="cover-sub" id="ovSub">ПРИКЛЮЧЕНИЕ</div>
     <p class="cover-quest" id="ovDesc">
@@ -334,6 +334,8 @@ canvas{
       <button class="lvl-btn" data-lvl="3">Уровень 3</button>
       <button class="lvl-btn" data-lvl="4">Уровень 4</button>
       <button class="lvl-btn" data-lvl="5">Уровень 5</button>
+      <button class="lvl-btn" data-lvl="6">Уровень 6</button>
+      <button class="lvl-btn" data-lvl="7">Уровень 7</button>
     </div>
     <button class="primary-btn" id="ovBtn">Начать приключение</button>
     <button class="secondary-btn" id="ovExtraBtn" style="display:none">Сыграть мелодию ещё раз</button>
@@ -341,7 +343,7 @@ canvas{
 </div>
 
 <script>
-const TOTAL_LEVELS = 5;
+const TOTAL_LEVELS = 7;
 const HERO_PHOTO_CANDIDATES = [
   './85344828-310F-4175-AB43-D2FBC4763072.png',
   './4A5796F3-AB22-4D89-A3C0-51FAF7408C54.png',
@@ -848,6 +850,147 @@ const LEVELS = {
       { x: 3240, y: GROUND_Y - 34, w: 42, h: 34, vx: -160, minX: 3040, maxX: 3480, kind: 'crab', hp: 1 },
       { x: 3580, y: GROUND_Y - 96, w: 54, h: 96, vx: -95, minX: 3430, maxX: 3820, kind: 'arkashaRifle', hp: 4, fireCooldown: 0.85 }
     ]
+  },
+  6: {
+    name: 'Уровень 6 • Огненный перевал',
+    worldW: 4200,
+    timeLimit: 195,
+    skyTop: '#1b0a0a',
+    skyMid: '#b71c1c',
+    horizon: '#ffab91',
+    mount: '#4e1a14',
+    groundSegments: [
+      { x: 0, w: 480 },
+      { x: 640, w: 520 },
+      { x: 1320, w: 560 },
+      { x: 2060, w: 560 },
+      { x: 2800, w: 520 },
+      { x: 3500, w: 700 }
+    ],
+    blocks: [
+      { x: 300, y: 290, w: 46, h: 46, type: 'noteBlock', hasNote: true },
+      { x: 346, y: 290, w: 46, h: 46, type: 'stone', hasNote: true },
+      { x: 392, y: 290, w: 46, h: 46, type: 'noteBlock', hasNote: true },
+      { x: 860, y: 282, w: 46, h: 46, type: 'stone', hasNote: false },
+      { x: 906, y: 282, w: 46, h: 46, type: 'noteBlock', hasNote: true },
+      { x: 1560, y: 278, w: 46, h: 46, type: 'noteBlock', hasNote: true },
+      { x: 1606, y: 278, w: 46, h: 46, type: 'stone', hasNote: false },
+      { x: 1652, y: 278, w: 46, h: 46, type: 'noteBlock', hasNote: true },
+      { x: 2300, y: 278, w: 46, h: 46, type: 'noteBlock', hasNote: true },
+      { x: 2346, y: 278, w: 46, h: 46, type: 'stone', hasNote: true },
+      { x: 3000, y: 278, w: 46, h: 46, type: 'stone', hasNote: true },
+      { x: 3046, y: 278, w: 46, h: 46, type: 'noteBlock', hasNote: true },
+      { x: 3750, y: 278, w: 46, h: 46, type: 'noteBlock', hasNote: true },
+      { x: 3796, y: 278, w: 46, h: 46, type: 'stone', hasNote: false }
+    ],
+    barriers: [
+      { x: 1080, y: GROUND_Y - 84, w: 28, h: 84, reqNotes: 6, label: '6 ♪' },
+      { x: 2560, y: GROUND_Y - 84, w: 28, h: 84, reqNotes: 12, label: '12 ♪' }
+    ],
+    stumps: [
+      { x: 760, y: GROUND_Y - 46, w: 52, h: 46 },
+      { x: 1450, y: GROUND_Y - 46, w: 52, h: 46 },
+      { x: 2180, y: GROUND_Y - 46, w: 52, h: 46 },
+      { x: 2900, y: GROUND_Y - 46, w: 52, h: 46 },
+      { x: 3620, y: GROUND_Y - 46, w: 52, h: 46 }
+    ],
+    notes: [
+      { x: 260, y: 340, r: 18, style: 'treble' },
+      { x: 560, y: 290, r: 18, style: 'eighthPair' },
+      { x: 800, y: 245, r: 18, style: 'quarter' },
+      { x: 1240, y: 270, r: 18, style: 'sixteenth' },
+      { x: 1480, y: 240, r: 18, style: 'half' },
+      { x: 1990, y: 260, r: 18, style: 'eighthSingle' },
+      { x: 2480, y: 240, r: 18, style: 'treble' },
+      { x: 2740, y: 260, r: 18, style: 'eighthPair' },
+      { x: 3410, y: 320, r: 18, style: 'quarter' },
+      { x: 3620, y: 340, r: 18, style: 'sixteenth' }
+    ],
+    enemies: [
+      { x: 380, y: GROUND_Y - 90, w: 50, h: 90, vx: -80, minX: 240, maxX: 460, kind: 'batter', hp: 3 },
+      { x: 900, y: GROUND_Y - 84, w: 48, h: 84, vx: -70, minX: 700, maxX: 1130, kind: 'bomber', hp: 2, fireCooldown: 2.0 },
+      { x: 1500, y: GROUND_Y - 34, w: 42, h: 34, vx: -150, minX: 1340, maxX: 1860, kind: 'crab', hp: 1 },
+      { x: 1750, y: GROUND_Y - 96, w: 54, h: 96, vx: -90, minX: 1560, maxX: 1870, kind: 'arkashaRifle', hp: 3, fireCooldown: 1.0 },
+      { x: 2250, y: GROUND_Y - 90, w: 50, h: 90, vx: -85, minX: 2080, maxX: 2540, kind: 'batter', hp: 3 },
+      { x: 2450, y: GROUND_Y - 84, w: 48, h: 84, vx: -70, minX: 2300, maxX: 2540, kind: 'bomber', hp: 2, fireCooldown: 1.9 },
+      { x: 3050, y: GROUND_Y - 96, w: 54, h: 96, vx: -90, minX: 2830, maxX: 3300, kind: 'arkashaRifle', hp: 3, fireCooldown: 0.95 },
+      { x: 3650, y: GROUND_Y - 90, w: 50, h: 90, vx: -90, minX: 3520, maxX: 4000, kind: 'batter', hp: 4 },
+      { x: 3950, y: GROUND_Y - 84, w: 48, h: 84, vx: -75, minX: 3700, maxX: 4150, kind: 'bomber', hp: 3, fireCooldown: 1.7 }
+    ]
+  },
+  7: {
+    name: 'Уровень 7 • Тёмная вершина',
+    worldW: 4400,
+    timeLimit: 185,
+    skyTop: '#000000',
+    skyMid: '#311b92',
+    horizon: '#ff80ab',
+    mount: '#1a0f3c',
+    groundSegments: [
+      { x: 0, w: 470 },
+      { x: 630, w: 500 },
+      { x: 1290, w: 520 },
+      { x: 2000, w: 520 },
+      { x: 2700, w: 500 },
+      { x: 3380, w: 480 },
+      { x: 4040, w: 360 }
+    ],
+    blocks: [
+      { x: 300, y: 290, w: 46, h: 46, type: 'noteBlock', hasNote: true },
+      { x: 346, y: 290, w: 46, h: 46, type: 'stone', hasNote: true },
+      { x: 392, y: 290, w: 46, h: 46, type: 'noteBlock', hasNote: true },
+      { x: 850, y: 282, w: 46, h: 46, type: 'stone', hasNote: true },
+      { x: 896, y: 282, w: 46, h: 46, type: 'noteBlock', hasNote: true },
+      { x: 942, y: 282, w: 46, h: 46, type: 'stone', hasNote: false },
+      { x: 1520, y: 278, w: 46, h: 46, type: 'noteBlock', hasNote: true },
+      { x: 1566, y: 278, w: 46, h: 46, type: 'stone', hasNote: true },
+      { x: 1612, y: 278, w: 46, h: 46, type: 'noteBlock', hasNote: true },
+      { x: 2240, y: 278, w: 46, h: 46, type: 'noteBlock', hasNote: true },
+      { x: 2286, y: 278, w: 46, h: 46, type: 'stone', hasNote: false },
+      { x: 2900, y: 278, w: 46, h: 46, type: 'stone', hasNote: true },
+      { x: 2946, y: 278, w: 46, h: 46, type: 'noteBlock', hasNote: true },
+      { x: 2992, y: 278, w: 46, h: 46, type: 'noteBlock', hasNote: true },
+      { x: 3600, y: 278, w: 46, h: 46, type: 'noteBlock', hasNote: true },
+      { x: 3646, y: 278, w: 46, h: 46, type: 'stone', hasNote: true },
+      { x: 4120, y: 278, w: 46, h: 46, type: 'noteBlock', hasNote: true }
+    ],
+    barriers: [
+      { x: 1060, y: GROUND_Y - 84, w: 28, h: 84, reqNotes: 7, label: '7 ♪' },
+      { x: 2450, y: GROUND_Y - 84, w: 28, h: 84, reqNotes: 14, label: '14 ♪' },
+      { x: 3790, y: GROUND_Y - 84, w: 28, h: 84, reqNotes: 18, label: '18 ♪' }
+    ],
+    stumps: [
+      { x: 720, y: GROUND_Y - 46, w: 52, h: 46 },
+      { x: 1400, y: GROUND_Y - 46, w: 52, h: 46 },
+      { x: 2120, y: GROUND_Y - 46, w: 52, h: 46 },
+      { x: 2790, y: GROUND_Y - 46, w: 52, h: 46 },
+      { x: 3480, y: GROUND_Y - 46, w: 52, h: 46 }
+    ],
+    notes: [
+      { x: 280, y: 340, r: 18, style: 'treble' },
+      { x: 540, y: 290, r: 18, style: 'eighthPair' },
+      { x: 790, y: 245, r: 18, style: 'quarter' },
+      { x: 1210, y: 260, r: 18, style: 'sixteenth' },
+      { x: 1470, y: 240, r: 18, style: 'half' },
+      { x: 1900, y: 260, r: 18, style: 'eighthSingle' },
+      { x: 2400, y: 240, r: 18, style: 'treble' },
+      { x: 2610, y: 260, r: 18, style: 'eighthPair' },
+      { x: 3290, y: 320, r: 18, style: 'quarter' },
+      { x: 3740, y: 340, r: 18, style: 'sixteenth' },
+      { x: 4200, y: 340, r: 18, style: 'treble' }
+    ],
+    enemies: [
+      { x: 350, y: GROUND_Y - 90, w: 50, h: 90, vx: -90, minX: 230, maxX: 450, kind: 'batter', hp: 3 },
+      { x: 880, y: GROUND_Y - 84, w: 48, h: 84, vx: -75, minX: 660, maxX: 1110, kind: 'bomber', hp: 3, fireCooldown: 1.8 },
+      { x: 1450, y: GROUND_Y - 96, w: 54, h: 96, vx: -90, minX: 1310, maxX: 1790, kind: 'arkashaRifle', hp: 3, fireCooldown: 0.95 },
+      { x: 1700, y: GROUND_Y - 90, w: 50, h: 90, vx: -90, minX: 1320, maxX: 1790, kind: 'batter', hp: 4 },
+      { x: 2100, y: GROUND_Y - 34, w: 42, h: 34, vx: -160, minX: 2020, maxX: 2420, kind: 'crab', hp: 1 },
+      { x: 2330, y: GROUND_Y - 84, w: 48, h: 84, vx: -75, minX: 2050, maxX: 2420, kind: 'bomber', hp: 3, fireCooldown: 1.6 },
+      { x: 2850, y: GROUND_Y - 96, w: 54, h: 96, vx: -95, minX: 2720, maxX: 3180, kind: 'arkashaRifle', hp: 4, fireCooldown: 0.9 },
+      { x: 3500, y: GROUND_Y - 90, w: 50, h: 90, vx: -95, minX: 3400, maxX: 3740, kind: 'batter', hp: 4 },
+      { x: 3650, y: GROUND_Y - 84, w: 48, h: 84, vx: -80, minX: 3420, maxX: 3740, kind: 'bomber', hp: 4, fireCooldown: 1.5 },
+      { x: 4150, y: GROUND_Y - 96, w: 54, h: 96, vx: -100, minX: 4060, maxX: 4380, kind: 'arkashaRifle', hp: 5, fireCooldown: 0.8 }
+    ]
   }
 };
 
@@ -866,10 +1009,12 @@ const trees = [
   { x: 2560, scale: 1.05, pink: true },
   { x: 3080, scale: 0.95, pink: false },
   { x: 3520, scale: 1.0, pink: true },
-  { x: 3760, scale: 0.95, pink: false }
+  { x: 3760, scale: 0.95, pink: false },
+  { x: 3980, scale: 1.0, pink: true },
+  { x: 4250, scale: 0.9, pink: false }
 ];
 
-const bushes = [345, 1060, 1660, 2320, 2740, 3150, 3460, 3710];
+const bushes = [345, 1060, 1660, 2320, 2740, 3150, 3460, 3710, 3940, 4180];
 
 function buildLevelEntities(lvlNum) {
   const cfg = LEVELS[lvlNum] || LEVELS[1];
@@ -887,7 +1032,10 @@ function buildLevelEntities(lvlNum) {
       recoil: 0,
       muzzleTimer: 0,
       fireTimer: en.fireCooldown || 1.5,
-      flashTimer: 0
+      flashTimer: 0,
+      swing: 0,
+      swingCd: 0.5,
+      swingHit: false
     }))
   };
 }
@@ -1312,7 +1460,7 @@ function damageEnemy(en, amount = 1) {
   en.flashTimer = 0.14;
   if (en.hp <= 0) {
     en.alive = false;
-    spawnBurst(en.x + en.w / 2, en.y + en.h / 2, en.kind === 'arkashaRifle' ? '#ff5252' : '#ffab40', 8);
+    spawnBurst(en.x + en.w / 2, en.y + en.h / 2, en.kind === 'crab' ? '#ffab40' : '#ff5252', 8);
     state.popups.push({
       x: en.x + en.w / 2,
       y: en.y - 10,
@@ -1375,7 +1523,7 @@ function fireEnemyRifle(en) {
 
   const muzzleX = pivotX + Math.cos(worldAngle) * barrelLen;
   const muzzleY = pivotY + Math.sin(worldAngle) * barrelLen;
-  const speed = currentLevel === 5 ? 430 : 380;
+  const speed = currentLevel >= 5 ? 430 : 380;
 
   state.enemyProjectiles.push({
     x: muzzleX,
@@ -1385,6 +1533,26 @@ function fireEnemyRifle(en) {
     r: 7,
     life: 2.2
   });
+}
+
+function throwBomb(en, dx) {
+  playRifleShot(true);
+  state.enemyProjectiles.push({
+    x: en.x + en.w / 2,
+    y: en.y + 10,
+    vx: Math.max(-380, Math.min(380, dx * 1.1)),
+    vy: -380,
+    g: 900,
+    r: 9,
+    life: 3
+  });
+}
+
+function explodeBomb(b) {
+  spawnBurst(b.x, b.y, '#ff9800', 10);
+  beep(90, 0.25, 'sawtooth', 0.16);
+  const p = state.player;
+  if (Math.hypot(p.x + p.w / 2 - b.x, p.y + p.h / 2 - b.y) < 75) hurtPlayer();
 }
 
 function update(dt) {
@@ -1589,7 +1757,33 @@ function update(dt) {
     const dy = pCenterY - enCenterY;
     const dist = Math.hypot(dx, dy);
 
-    if (en.kind === 'arkashaRifle' && dist < 530) {
+    if (en.kind === 'batter' && Math.abs(dx) < 280 && Math.abs(dy) < 90) {
+      en.facing = dx >= 0 ? 1 : -1;
+      en.swingCd -= dt;
+      if (en.swing > 0) {
+        en.swing -= dt;
+        if (!en.swingHit && en.swing < 0.18) {
+          en.swingHit = true;
+          const bx = en.facing > 0 ? en.x + en.w : en.x - 62;
+          if (p.x + p.w > bx && p.x < bx + 62 && p.y + p.h > en.y && p.y < en.y + en.h) hurtPlayer();
+        }
+      } else if (Math.abs(dx) < 90 && en.swingCd <= 0) {
+        en.swing = 0.36;
+        en.swingCd = 1.2;
+        en.swingHit = false;
+        beep(150, 0.1, 'square', 0.09);
+      } else if (Math.abs(dx) >= 70) {
+        en.x += en.facing * 150 * dt;
+        en.x = Math.max(en.minX, Math.min(en.maxX - en.w, en.x));
+      }
+    } else if (en.kind === 'bomber' && dist < 560) {
+      en.facing = dx >= 0 ? 1 : -1;
+      en.fireTimer -= dt;
+      if (en.fireTimer <= 0) {
+        en.fireTimer = en.fireCooldown || 2;
+        throwBomb(en, dx);
+      }
+    } else if (en.kind === 'arkashaRifle' && dist < 530) {
       en.facing = dx >= 0 ? 1 : -1;
       const rawPitch = Math.atan2(dy, Math.abs(dx));
       const targetAim = Math.max(-0.72, Math.min(0.72, rawPitch));
@@ -1629,6 +1823,7 @@ function update(dt) {
   for (let i = state.enemyProjectiles.length - 1; i >= 0; i--) {
     const epr = state.enemyProjectiles[i];
     epr.x += epr.vx * dt;
+    if (epr.g) epr.vy += epr.g * dt;
     epr.y += (epr.vy || 0) * dt;
     epr.life -= dt;
     if (epr.life <= 0) {
@@ -1641,6 +1836,14 @@ function update(dt) {
       epr.x - epr.r < p.x + p.w - 6 &&
       epr.y + epr.r > p.y + 8 &&
       epr.y - epr.r < p.y + p.h - 4;
+
+    if (epr.g) {
+      if (hitPlayer || epr.y >= GROUND_Y - 6) {
+        state.enemyProjectiles.splice(i, 1);
+        explodeBomb(epr);
+      }
+      continue;
+    }
 
     if (hitPlayer) {
       state.enemyProjectiles.splice(i, 1);
@@ -1667,7 +1870,7 @@ function drawBackground(nowSec) {
   const sky = ctx.createLinearGradient(0, 0, 0, GROUND_Y);
   sky.addColorStop(0, cfg.skyTop);
   sky.addColorStop(0.65, cfg.skyMid);
-  sky.addColorStop(1, currentLevel === 5 ? '#f48fb1' : (currentLevel === 4 ? '#b39ddb' : '#c5f3ff'));
+  sky.addColorStop(1, cfg.horizon || (currentLevel === 5 ? '#f48fb1' : (currentLevel === 4 ? '#b39ddb' : '#c5f3ff')));
   ctx.fillStyle = sky;
   ctx.fillRect(0, 0, W, GROUND_Y);
 
@@ -1693,7 +1896,7 @@ function drawBackground(nowSec) {
     ctx.fill();
   }
 
-  ctx.fillStyle = currentLevel === 5 ? '#4a148c' : (currentLevel === 4 ? '#4527a0' : (currentLevel === 3 ? '#3949ab' : '#4ba3e3'));
+  ctx.fillStyle = cfg.mount || (currentLevel === 5 ? '#4a148c' : (currentLevel === 4 ? '#4527a0' : (currentLevel === 3 ? '#3949ab' : '#4ba3e3')));
   for (let i = 0; i < 9; i++) {
     const mx = i * 420 - (state.camX * 0.4) % 420;
     ctx.beginPath();
@@ -2081,6 +2284,121 @@ function drawEnemyArkasha(en) {
   ctx.restore();
 }
 
+function enemyBar(en, top) {
+  if (en.maxHp > 1) {
+    ctx.fillStyle = 'rgba(0,0,0,0.6)';
+    ctx.fillRect(-18, top, 36, 6);
+    ctx.fillStyle = '#ff5252';
+    ctx.fillRect(-17, top + 1, 34 * Math.max(0, en.hp / en.maxHp), 4);
+  }
+  if (en.flashTimer > 0) {
+    ctx.fillStyle = 'rgba(255,82,82,0.55)';
+    ctx.fillRect(-24, top + 12, 48, -top - 12);
+  }
+}
+
+function drawBatter(en) {
+  ctx.save();
+  ctx.translate(en.x + en.w / 2 - state.camX, en.y + en.h);
+  ctx.scale(en.facing, 1);
+  ctx.strokeStyle = '#111';
+  ctx.lineWidth = 2.5;
+
+  ctx.fillStyle = '#37474f';
+  ctx.fillRect(-14, -24, 10, 24);
+  ctx.strokeRect(-14, -24, 10, 24);
+  ctx.fillRect(4, -24, 10, 24);
+  ctx.strokeRect(4, -24, 10, 24);
+
+  ctx.fillStyle = '#d84315';
+  ctx.beginPath();
+  ctx.roundRect(-18, -58, 36, 36, 8);
+  ctx.fill();
+  ctx.stroke();
+
+  ctx.fillStyle = '#f2be9b';
+  ctx.beginPath();
+  ctx.arc(0, -74, 17, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+  ctx.fillStyle = '#212121';
+  ctx.beginPath();
+  ctx.arc(0, -78, 17, Math.PI, 0);
+  ctx.fill();
+  ctx.stroke();
+  ctx.fillRect(0, -80, 24, 5);
+
+  const t = en.swing > 0 ? 1 - en.swing / 0.36 : 0;
+  const ang = en.swing > 0 ? -1.7 + t * 2.7 : -0.9;
+  ctx.save();
+  ctx.translate(14, -46);
+  ctx.rotate(ang);
+  ctx.fillStyle = '#c68642';
+  ctx.beginPath();
+  ctx.roundRect(0, -3, 58, 6, 3);
+  ctx.fill();
+  ctx.stroke();
+  ctx.fillStyle = '#e0a458';
+  ctx.beginPath();
+  ctx.roundRect(34, -6, 28, 12, 6);
+  ctx.fill();
+  ctx.stroke();
+  ctx.restore();
+
+  enemyBar(en, -96);
+  ctx.restore();
+}
+
+function drawBomber(en) {
+  ctx.save();
+  ctx.translate(en.x + en.w / 2 - state.camX, en.y + en.h);
+  ctx.scale(en.facing, 1);
+  ctx.strokeStyle = '#111';
+  ctx.lineWidth = 2.5;
+
+  ctx.fillStyle = '#263238';
+  ctx.fillRect(-13, -22, 10, 22);
+  ctx.strokeRect(-13, -22, 10, 22);
+  ctx.fillRect(3, -22, 10, 22);
+  ctx.strokeRect(3, -22, 10, 22);
+
+  ctx.fillStyle = '#2e7d32';
+  ctx.beginPath();
+  ctx.roundRect(-17, -54, 34, 34, 8);
+  ctx.fill();
+  ctx.stroke();
+  ctx.fillStyle = '#ffb300';
+  ctx.fillRect(-17, -40, 34, 5);
+
+  ctx.fillStyle = '#f2be9b';
+  ctx.beginPath();
+  ctx.arc(0, -68, 16, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+  ctx.fillStyle = '#546e7a';
+  ctx.beginPath();
+  ctx.arc(0, -72, 17, Math.PI, 0);
+  ctx.fill();
+  ctx.stroke();
+
+  const hold = en.fireTimer < 0.5;
+  const bx = hold ? 12 : 20;
+  const by = hold ? -96 : -42;
+  ctx.fillStyle = '#212121';
+  ctx.beginPath();
+  ctx.arc(bx, by, 9, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+  ctx.strokeStyle = '#ff9800';
+  ctx.beginPath();
+  ctx.moveTo(bx, by - 9);
+  ctx.lineTo(bx + 5, by - 16);
+  ctx.stroke();
+
+  enemyBar(en, -108);
+  ctx.restore();
+}
+
 function drawNotesAndEnemies(nowSec) {
   const cfg = LEVELS[currentLevel];
   const pulse = Math.sin(nowSec * 8) * 3;
@@ -2103,6 +2421,8 @@ function drawNotesAndEnemies(nowSec) {
       drawEnemyArkasha(en);
       continue;
     }
+    if (en.kind === 'batter') { drawBatter(en); continue; }
+    if (en.kind === 'bomber') { drawBomber(en); continue; }
 
     const x = en.x - state.camX;
     const y = en.y;
@@ -2143,11 +2463,11 @@ function drawNotesAndEnemies(nowSec) {
 
   for (const epr of state.enemyProjectiles) {
     const x = epr.x - state.camX;
-    ctx.fillStyle = '#ff5252';
+    ctx.fillStyle = epr.g ? '#212121' : '#ff5252';
     ctx.beginPath();
     ctx.arc(x, epr.y, epr.r, 0, Math.PI * 2);
     ctx.fill();
-    ctx.strokeStyle = '#fff';
+    ctx.strokeStyle = epr.g ? '#ff9800' : '#fff';
     ctx.lineWidth = 2;
     ctx.stroke();
   }
