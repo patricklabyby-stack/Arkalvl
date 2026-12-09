@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Аркаша: Приключение</title>
 <style>
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;touch-action:none}
 html,body{
   margin:0;
   padding:0;
@@ -496,7 +496,6 @@ const groundSegments = [
   { x: 2430, w: 770 }
 ];
 
-// Все блоки можно ломать (снизу головой или выстрелом ●) — при сломе выпадают осколки и нота
 function createInitialBlocks() {
   return [
     { x: 430, y: 292, w: 46, h: 46, type: 'stone', hasNote: true, broken: false },
@@ -518,12 +517,9 @@ function createInitialBlocks() {
   ];
 }
 
-// Барьеры/ворота: где-то запрет пройти внизу пока не собрано нужное число нот, а где-то открыто
 function createInitialBarriers() {
   return [
-    // На x=1310 нижний проход закрыт барьером до сбора 4 нот (можно перепрыгнуть поверху или собрать ноты)
     { x: 1310, y: GROUND_Y - 84, w: 28, h: 84, reqNotes: 4, label: '4 ♪' },
-    // На x=2520 нижний проход закрыт барьером до сбора 8 нот
     { x: 2520, y: GROUND_Y - 84, w: 28, h: 84, reqNotes: 8, label: '8 ♪' }
   ];
 }
@@ -653,55 +649,98 @@ function updateHud() {
   notesEl.textContent = `${state.notes} / ${TOTAL_NOTES}`;
 }
 
+// Надёжное удержание кнопок на iPhone / сенсоре и клавиатуре
 const input = { left: false, right: false, down: false, jumpPressed: false, atkPressed: false };
+const activeHoldPointers = { left: new Set(), right: new Set(), down: new Set() };
+
+function syncHoldKey(key) {
+  input[key] = activeHoldPointers[key].size > 0;
+  const btnId = key === 'left' ? 'btnLeft' : key === 'right' ? 'btnRight' : 'btnDown';
+  const el = document.getElementById(btnId);
+  if (el) el.classList.toggle('active', input[key]);
+}
 
 function bindHoldButton(id, key) {
   const el = document.getElementById(id);
-  const on = (e) => {
+
+  el.addEventListener('pointerdown', (e) => {
     e.preventDefault();
     getAudio();
-    input[key] = true;
-    el.classList.add('active');
+    activeHoldPointers[key].add(e.pointerId);
+    syncHoldKey(key);
+  });
+
+  const releasePointer = (e) => {
+    activeHoldPointers[key].delete(e.pointerId);
+    syncHoldKey(key);
   };
-  const off = (e) => {
+
+  window.addEventListener('pointerup', releasePointer);
+  window.addEventListener('pointercancel', releasePointer);
+
+  // Резерв для старых WebView / Safari
+  el.addEventListener('touchstart', (e) => {
     e.preventDefault();
-    input[key] = false;
-    el.classList.remove('active');
+    getAudio();
+    for (const t of e.changedTouches) {
+      activeHoldPointers[key].add('t_' + t.identifier);
+    }
+    syncHoldKey(key);
+  }, { passive: false });
+
+  const releaseTouch = (e) => {
+    for (const t of e.changedTouches) {
+      activeHoldPointers[key].delete('t_' + t.identifier);
+    }
+    syncHoldKey(key);
   };
-  el.addEventListener('pointerdown', on);
-  el.addEventListener('pointerup', off);
-  el.addEventListener('pointerleave', off);
-  el.addEventListener('pointercancel', off);
+
+  window.addEventListener('touchend', releaseTouch, { passive: false });
+  window.addEventListener('touchcancel', releaseTouch, { passive: false });
 }
+
 bindHoldButton('btnLeft', 'left');
 bindHoldButton('btnRight', 'right');
 bindHoldButton('btnDown', 'down');
 
-document.getElementById('btnJump').addEventListener('pointerdown', (e) => {
-  e.preventDefault();
+function triggerJump(e) {
+  if (e) e.preventDefault();
   getAudio();
   input.jumpPressed = true;
-  e.currentTarget.classList.add('active');
-});
-document.getElementById('btnJump').addEventListener('pointerup', (e) => {
-  e.currentTarget.classList.remove('active');
-});
+  const el = document.getElementById('btnJump');
+  el.classList.add('active');
+  setTimeout(() => el.classList.remove('active'), 110);
+}
 
-document.getElementById('btnAtk').addEventListener('pointerdown', (e) => {
-  e.preventDefault();
+function triggerAtk(e) {
+  if (e) e.preventDefault();
   getAudio();
   input.atkPressed = true;
-  e.currentTarget.classList.add('active');
-});
-document.getElementById('btnAtk').addEventListener('pointerup', (e) => {
-  e.currentTarget.classList.remove('active');
-});
+  const el = document.getElementById('btnAtk');
+  el.classList.add('active');
+  setTimeout(() => el.classList.remove('active'), 110);
+}
+
+document.getElementById('btnJump').addEventListener('pointerdown', triggerJump);
+document.getElementById('btnJump').addEventListener('touchstart', triggerJump, { passive: false });
+
+document.getElementById('btnAtk').addEventListener('pointerdown', triggerAtk);
+document.getElementById('btnAtk').addEventListener('touchstart', triggerAtk, { passive: false });
 
 window.addEventListener('keydown', (e) => {
   getAudio();
-  if (e.code === 'ArrowLeft' || e.code === 'KeyA') input.left = true;
-  if (e.code === 'ArrowRight' || e.code === 'KeyD') input.right = true;
-  if (e.code === 'ArrowDown' || e.code === 'KeyS') input.down = true;
+  if (e.code === 'ArrowLeft' || e.code === 'KeyA') {
+    activeHoldPointers.left.add('key');
+    syncHoldKey('left');
+  }
+  if (e.code === 'ArrowRight' || e.code === 'KeyD') {
+    activeHoldPointers.right.add('key');
+    syncHoldKey('right');
+  }
+  if (e.code === 'ArrowDown' || e.code === 'KeyS') {
+    activeHoldPointers.down.add('key');
+    syncHoldKey('down');
+  }
   if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') {
     if (!e.repeat) input.jumpPressed = true;
   }
@@ -712,9 +751,18 @@ window.addEventListener('keydown', (e) => {
 });
 
 window.addEventListener('keyup', (e) => {
-  if (e.code === 'ArrowLeft' || e.code === 'KeyA') input.left = false;
-  if (e.code === 'ArrowRight' || e.code === 'KeyD') input.right = false;
-  if (e.code === 'ArrowDown' || e.code === 'KeyS') input.down = false;
+  if (e.code === 'ArrowLeft' || e.code === 'KeyA') {
+    activeHoldPointers.left.delete('key');
+    syncHoldKey('left');
+  }
+  if (e.code === 'ArrowRight' || e.code === 'KeyD') {
+    activeHoldPointers.right.delete('key');
+    syncHoldKey('right');
+  }
+  if (e.code === 'ArrowDown' || e.code === 'KeyS') {
+    activeHoldPointers.down.delete('key');
+    syncHoldKey('down');
+  }
 });
 
 function togglePause() {
@@ -918,12 +966,12 @@ function update(dt) {
 
   const solids = [...activeBlocks, ...stumps, ...activeBarriers];
   for (const box of solids) {
-    const overlapY = p.y + p.h - 6 > box.y && p.y + 6 < box.y + box.h;
+    const overlapY = p.y + p.h - 8 > box.y && p.y + 8 < box.y + box.h;
     if (!overlapY) continue;
     if (p.x + p.w > box.x && p.x < box.x + box.w) {
-      if (prevX + p.w <= box.x + 10) {
+      if (prevX + p.w <= box.x + 12) {
         p.x = box.x - p.w;
-        if (box.reqNotes !== undefined) {
+        if (box.reqNotes !== undefined && state.popups.length < 3) {
           state.popups.push({
             x: box.x + box.w / 2,
             y: box.y - 12,
@@ -931,7 +979,7 @@ function update(dt) {
             life: 0.7
           });
         }
-      } else if (prevX >= box.x + box.w - 10) {
+      } else if (prevX >= box.x + box.w - 12) {
         p.x = box.x + box.w;
       }
     }
@@ -1200,14 +1248,12 @@ function drawBlocksAndStumps() {
     const x = bar.x - state.camX;
     const unlocked = state.notes >= bar.reqNotes;
     if (unlocked) {
-      // Открытые ворота — зелёная рамка, проход свободен
       ctx.strokeStyle = 'rgba(76, 175, 80, 0.7)';
       ctx.lineWidth = 2;
       ctx.setLineDash([5, 5]);
       ctx.strokeRect(x, bar.y, bar.w, bar.h);
       ctx.setLineDash([]);
     } else {
-      // Запрет прохода внизу пока не собрано нужное число нот
       ctx.fillStyle = 'rgba(211, 47, 47, 0.85)';
       ctx.fillRect(x, bar.y, bar.w, bar.h);
       ctx.strokeStyle = '#fff';
