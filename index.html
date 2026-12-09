@@ -274,7 +274,7 @@ canvas{
   </div>
 
   <div class="actions">
-    <button class="act-btn" id="btnAtk" title="Атака">●</button>
+    <button class="act-btn" id="btnAtk" title="Сломать блок / Атака">●</button>
     <button class="act-btn" id="btnJump" title="Прыжок">JUMP</button>
   </div>
 
@@ -311,7 +311,6 @@ const ovDesc = document.getElementById('ovDesc');
 const ovBtn = document.getElementById('ovBtn');
 const ovExtraBtn = document.getElementById('ovExtraBtn');
 
-// Вырезаем персонажа целиком (лицо + волосы + худи + перчатки + кроссовки) от фона гор и травы
 let heroFullSprite = null;
 function cutOutArkashaFromPhoto(rawImg) {
   const cw = rawImg.naturalWidth;
@@ -331,10 +330,8 @@ function cutOutArkashaFromPhoto(rawImg) {
   const imgData = octx.getImageData(0, 0, sw, sh);
   const d = imgData.data;
 
-  // Цвет неба/гор в левом верхнем углу вырезки
   const skyR = d[0], skyG = d[1], skyB = d[2];
 
-  // Защищаем лицо, русые волосы и белые перчатки/кроссовки
   const isProtected = (r, g, b) => {
     const isSkinOrHair = r > g + 10 && r > 75 && g > 40;
     const isWhiteShoeOrGlove = r > 195 && g > 195 && b > 195;
@@ -344,13 +341,9 @@ function cutOutArkashaFromPhoto(rawImg) {
   const isBgPixel = (idx) => {
     const r = d[idx], g = d[idx + 1], b = d[idx + 2];
     if (isProtected(r, g, b)) return false;
-
-    // Ярко-зелёная трава снизу
     const isGreenGrass = g > r + 18 && g > b + 20 && g > 95;
-    // Голубые горы и небо
     const isBlueMountainOrSky = b > r + 24 && b > 110;
     const closeToCorner = Math.hypot(r - skyR, g - skyG, b - skyB) < 68;
-
     return isGreenGrass || isBlueMountainOrSky || closeToCorner;
   };
 
@@ -397,7 +390,6 @@ function loadCustomHeroSprite(idx = 0) {
 }
 loadCustomHeroSprite();
 
-// Звуки и скрипичная мелодия
 let audioCtx = null;
 function getAudio() {
   if (!audioCtx) {
@@ -504,24 +496,37 @@ const groundSegments = [
   { x: 2430, w: 770 }
 ];
 
-const blocks = [
-  { x: 430, y: 292, w: 46, h: 46, type: 'stone', hasNote: false },
-  { x: 476, y: 292, w: 46, h: 46, type: 'noteBlock', hasNote: true },
-  { x: 522, y: 292, w: 46, h: 46, type: 'stone', hasNote: false },
-  { x: 568, y: 292, w: 46, h: 46, type: 'noteBlock', hasNote: true },
-  { x: 614, y: 292, w: 46, h: 46, type: 'stone', hasNote: false },
-  { x: 522, y: 204, w: 46, h: 46, type: 'noteBlock', hasNote: true },
+// Все блоки можно ломать (снизу головой или выстрелом ●) — при сломе выпадают осколки и нота
+function createInitialBlocks() {
+  return [
+    { x: 430, y: 292, w: 46, h: 46, type: 'stone', hasNote: true, broken: false },
+    { x: 476, y: 292, w: 46, h: 46, type: 'noteBlock', hasNote: true, broken: false },
+    { x: 522, y: 292, w: 46, h: 46, type: 'stone', hasNote: false, broken: false },
+    { x: 568, y: 292, w: 46, h: 46, type: 'noteBlock', hasNote: true, broken: false },
+    { x: 614, y: 292, w: 46, h: 46, type: 'stone', hasNote: false, broken: false },
+    { x: 522, y: 204, w: 46, h: 46, type: 'noteBlock', hasNote: true, broken: false },
 
-  { x: 1120, y: 292, w: 46, h: 46, type: 'noteBlock', hasNote: true },
-  { x: 1166, y: 292, w: 46, h: 46, type: 'stone', hasNote: false },
-  { x: 1212, y: 292, w: 46, h: 46, type: 'noteBlock', hasNote: true },
+    { x: 1120, y: 292, w: 46, h: 46, type: 'noteBlock', hasNote: true, broken: false },
+    { x: 1166, y: 292, w: 46, h: 46, type: 'stone', hasNote: true, broken: false },
+    { x: 1212, y: 292, w: 46, h: 46, type: 'noteBlock', hasNote: true, broken: false },
 
-  { x: 1860, y: 282, w: 46, h: 46, type: 'stone', hasNote: false },
-  { x: 1906, y: 282, w: 46, h: 46, type: 'noteBlock', hasNote: true },
-  { x: 1952, y: 282, w: 46, h: 46, type: 'noteBlock', hasNote: true },
-  { x: 1998, y: 282, w: 46, h: 46, type: 'stone', hasNote: false },
-  { x: 1929, y: 196, w: 46, h: 46, type: 'noteBlock', hasNote: true }
-];
+    { x: 1860, y: 282, w: 46, h: 46, type: 'stone', hasNote: false, broken: false },
+    { x: 1906, y: 282, w: 46, h: 46, type: 'noteBlock', hasNote: true, broken: false },
+    { x: 1952, y: 282, w: 46, h: 46, type: 'noteBlock', hasNote: true, broken: false },
+    { x: 1998, y: 282, w: 46, h: 46, type: 'stone', hasNote: false, broken: false },
+    { x: 1929, y: 196, w: 46, h: 46, type: 'noteBlock', hasNote: true, broken: false }
+  ];
+}
+
+// Барьеры/ворота: где-то запрет пройти внизу пока не собрано нужное число нот, а где-то открыто
+function createInitialBarriers() {
+  return [
+    // На x=1310 нижний проход закрыт барьером до сбора 4 нот (можно перепрыгнуть поверху или собрать ноты)
+    { x: 1310, y: GROUND_Y - 84, w: 28, h: 84, reqNotes: 4, label: '4 ♪' },
+    // На x=2520 нижний проход закрыт барьером до сбора 8 нот
+    { x: 2520, y: GROUND_Y - 84, w: 28, h: 84, reqNotes: 8, label: '8 ♪' }
+  ];
+}
 
 const stumps = [
   { x: 960, y: GROUND_Y - 46, w: 52, h: 46 },
@@ -538,8 +543,6 @@ const trees = [
 ];
 
 const bushes = [345, 1060, 1660, 2320, 2740];
-
-const NOTE_STYLES = ['eighthPair', 'eighthSingle', 'quarter', 'sixteenth', 'treble', 'half'];
 
 function createInitialNotes() {
   return [
@@ -592,6 +595,9 @@ let state = {
     walkPhase: 0,
     atkCooldown: 0
   },
+  blocks: createInitialBlocks(),
+  barriers: createInitialBarriers(),
+  particles: [],
   projectiles: [],
   popups: [],
   worldNotes: createInitialNotes(),
@@ -599,9 +605,6 @@ let state = {
 };
 
 function resetRun(startPlaying = true) {
-  blocks.forEach((b) => {
-    if (b.type === 'noteBlock') b.hasNote = true;
-  });
   state = {
     screen: startPlaying ? 'play' : 'cover',
     lives: 3,
@@ -625,6 +628,9 @@ function resetRun(startPlaying = true) {
       walkPhase: 0,
       atkCooldown: 0
     },
+    blocks: createInitialBlocks(),
+    barriers: createInitialBarriers(),
+    particles: [],
     projectiles: [],
     popups: [],
     worldNotes: createInitialNotes(),
@@ -800,15 +806,54 @@ function collectNote(x, y, symbol = '♪') {
   updateHud();
 }
 
+function breakBlock(b) {
+  if (b.broken) return;
+  b.broken = true;
+  beep(280, 0.11, 'square', 0.1);
+
+  const color = b.type === 'noteBlock' ? '#ffca28' : '#9c785c';
+  for (let i = 0; i < 8; i++) {
+    const angle = (Math.PI * 2 * i) / 8 + 0.3;
+    const spd = 110 + (i % 3) * 55;
+    state.particles.push({
+      x: b.x + b.w / 2,
+      y: b.y + b.h / 2,
+      vx: Math.cos(angle) * spd,
+      vy: Math.sin(angle) * spd - 120,
+      size: 7 + (i % 3) * 3,
+      color,
+      life: 0.55
+    });
+  }
+
+  if (b.hasNote) {
+    b.hasNote = false;
+    collectNote(b.x + b.w / 2, b.y - 10, '♪');
+  }
+}
+
 function isOverAnyGround(px, pw) {
   const center = px + pw * 0.5;
   return groundSegments.some((seg) => center >= seg.x + 6 && center <= seg.x + seg.w - 6);
+}
+
+function getActiveBarriers() {
+  return state.barriers.filter((bar) => state.notes < bar.reqNotes);
 }
 
 function update(dt) {
   if (state.playingViolin) {
     state.violinTimer -= dt;
     if (state.violinTimer <= 0) state.playingViolin = false;
+  }
+
+  for (let i = state.particles.length - 1; i >= 0; i--) {
+    const pt = state.particles[i];
+    pt.vy += 900 * dt;
+    pt.x += pt.vx * dt;
+    pt.y += pt.vy * dt;
+    pt.life -= dt;
+    if (pt.life <= 0) state.particles.splice(i, 1);
   }
 
   if (state.screen !== 'play') return;
@@ -850,39 +895,48 @@ function update(dt) {
   input.jumpPressed = false;
 
   if (input.atkPressed && p.atkCooldown <= 0) {
-    p.atkCooldown = 0.32;
+    p.atkCooldown = 0.28;
     beep(560, 0.08, 'triangle', 0.1);
     state.projectiles.push({
       x: p.x + (p.facing > 0 ? p.w + 4 : -14),
       y: p.y + p.h * 0.56,
-      vx: p.facing * 490,
+      vx: p.facing * 510,
       r: 8,
-      life: 1.2
+      life: 1.1
     });
   }
   input.atkPressed = false;
 
   p.vy += 1450 * dt;
 
-  // Горизонтальное движение и твёрдые боковые столкновения с коробками и пеньками
+  const activeBlocks = state.blocks.filter((b) => !b.broken);
+  const activeBarriers = getActiveBarriers();
+
   const prevX = p.x;
   p.x += p.vx * dt;
   p.x = Math.max(20, Math.min(WORLD_W - p.w - 20, p.x));
 
-  const solids = [...blocks, ...stumps];
+  const solids = [...activeBlocks, ...stumps, ...activeBarriers];
   for (const box of solids) {
     const overlapY = p.y + p.h - 6 > box.y && p.y + 6 < box.y + box.h;
     if (!overlapY) continue;
     if (p.x + p.w > box.x && p.x < box.x + box.w) {
-      if (prevX + p.w <= box.x + 8) {
+      if (prevX + p.w <= box.x + 10) {
         p.x = box.x - p.w;
-      } else if (prevX >= box.x + box.w - 8) {
+        if (box.reqNotes !== undefined) {
+          state.popups.push({
+            x: box.x + box.w / 2,
+            y: box.y - 12,
+            text: `Нужно ${box.reqNotes} ♪`,
+            life: 0.7
+          });
+        }
+      } else if (prevX >= box.x + box.w - 10) {
         p.x = box.x + box.w;
       }
     }
   }
 
-  // Вертикальное движение и столкновения сверху / снизу
   const prevY = p.y;
   const prevBottom = prevY + p.h;
   p.y += p.vy * dt;
@@ -895,7 +949,7 @@ function update(dt) {
 
   p.onGround = false;
 
-  for (const b of blocks) {
+  for (const b of activeBlocks) {
     const overlapX = p.x + p.w - 4 > b.x && p.x + 4 < b.x + b.w;
     if (!overlapX) continue;
 
@@ -905,26 +959,20 @@ function update(dt) {
       p.onGround = true;
     } else if (p.vy < 0 && prevY >= b.y + b.h - 14 && p.y <= b.y + b.h) {
       p.y = b.y + b.h;
-      p.vy = 50;
-      if (b.hasNote) {
-        b.hasNote = false;
-        collectNote(b.x + b.w / 2, b.y - 12, '♪');
-      } else {
-        beep(210, 0.06, 'triangle', 0.08);
-      }
+      p.vy = 60;
+      breakBlock(b);
     }
   }
 
-  for (const s of stumps) {
-    const overlapX = p.x + p.w - 4 > s.x && p.x + 4 < s.x + s.w;
-    if (overlapX && p.vy >= 0 && prevBottom <= s.y + 14 && p.y + p.h >= s.y) {
-      p.y = s.y - p.h;
+  for (const box of [...stumps, ...activeBarriers]) {
+    const overlapX = p.x + p.w - 4 > box.x && p.x + 4 < box.x + box.w;
+    if (overlapX && p.vy >= 0 && prevBottom <= box.y + 14 && p.y + p.h >= box.y) {
+      p.y = box.y - p.h;
       p.vy = 0;
       p.onGround = true;
     }
   }
 
-  // Земля только в сегментах земли (в пропастях земли нет — падаем в воду!)
   if (p.vy >= 0 && prevBottom <= GROUND_Y + 14 && p.y + p.h >= GROUND_Y) {
     if (isOverAnyGround(p.x, p.w)) {
       p.y = GROUND_Y - p.h;
@@ -933,7 +981,6 @@ function update(dt) {
     }
   }
 
-  // Падение в пропасть с водой
   if (p.y > H + 10) {
     hurtPlayer();
     if (state.screen === 'play') {
@@ -962,6 +1009,21 @@ function update(dt) {
       state.projectiles.splice(i, 1);
       continue;
     }
+
+    let hitSomething = false;
+    for (const b of state.blocks) {
+      if (b.broken) continue;
+      if (pr.x + pr.r > b.x && pr.x - pr.r < b.x + b.w && pr.y + pr.r > b.y && pr.y - pr.r < b.y + b.h) {
+        breakBlock(b);
+        hitSomething = true;
+        break;
+      }
+    }
+    if (hitSomething) {
+      state.projectiles.splice(i, 1);
+      continue;
+    }
+
     for (const en of state.enemies) {
       if (!en.alive) continue;
       if (pr.x + pr.r > en.x && pr.x - pr.r < en.x + en.w && pr.y + pr.r > en.y && pr.y - pr.r < en.y + en.h) {
@@ -1134,9 +1196,35 @@ function drawBlocksAndStumps() {
     ctx.strokeRect(x, s.y, s.w, s.h);
   }
 
-  for (const b of blocks) {
+  for (const bar of state.barriers) {
+    const x = bar.x - state.camX;
+    const unlocked = state.notes >= bar.reqNotes;
+    if (unlocked) {
+      // Открытые ворота — зелёная рамка, проход свободен
+      ctx.strokeStyle = 'rgba(76, 175, 80, 0.7)';
+      ctx.lineWidth = 2;
+      ctx.setLineDash([5, 5]);
+      ctx.strokeRect(x, bar.y, bar.w, bar.h);
+      ctx.setLineDash([]);
+    } else {
+      // Запрет прохода внизу пока не собрано нужное число нот
+      ctx.fillStyle = 'rgba(211, 47, 47, 0.85)';
+      ctx.fillRect(x, bar.y, bar.w, bar.h);
+      ctx.strokeStyle = '#fff';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(x, bar.y, bar.w, bar.h);
+
+      ctx.fillStyle = '#fff';
+      ctx.font = '900 11px system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(bar.label, x + bar.w / 2, bar.y - 7);
+    }
+  }
+
+  for (const b of state.blocks) {
+    if (b.broken) continue;
     const x = b.x - state.camX;
-    if (b.type === 'noteBlock' && b.hasNote) {
+    if (b.type === 'noteBlock') {
       ctx.fillStyle = '#ffca28';
       ctx.fillRect(x, b.y, b.w, b.h);
       ctx.strokeStyle = '#b26a00';
@@ -1157,9 +1245,15 @@ function drawBlocksAndStumps() {
       ctx.stroke();
     }
   }
+
+  for (const pt of state.particles) {
+    ctx.globalAlpha = Math.max(0, Math.min(1, pt.life / 0.55));
+    ctx.fillStyle = pt.color;
+    ctx.fillRect(pt.x - state.camX - pt.size / 2, pt.y - pt.size / 2, pt.size, pt.size);
+  }
+  ctx.globalAlpha = 1;
 }
 
-// Настоящие нотные знаки (как на картинке с нотами)
 function drawMusicNoteGlyph(cx, cy, style, scale = 1) {
   ctx.save();
   ctx.translate(cx, cy);
@@ -1346,20 +1440,17 @@ function drawArkashaHero() {
   ctx.translate(px, py - bob);
   ctx.scale(p.facing, p.ducking ? 0.78 : 1);
 
-  // Тень на земле
   ctx.fillStyle = 'rgba(0,0,0,0.25)';
   ctx.beginPath();
   ctx.ellipse(0, bob, 28, 6, 0, 0, Math.PI * 2);
   ctx.fill();
 
-  // Копия персонажа с 3-й картинки (реальное фото без фона)
   if (heroFullSprite && heroFullSprite.complete && heroFullSprite.naturalWidth > 0) {
     const drawH = 104;
     const ratio = heroFullSprite.naturalWidth / heroFullSprite.naturalHeight;
     const drawW = drawH * ratio;
     ctx.drawImage(heroFullSprite, -drawW / 2, -drawH, drawW, drawH);
   } else {
-    // Резервный силуэт с лицом/худи/перчатками/кроссовками до загрузки картинки
     ctx.strokeStyle = '#111';
     ctx.lineWidth = 2.5;
     ctx.fillStyle = '#1b1d22';
@@ -1402,7 +1493,6 @@ function drawArkashaHero() {
     ctx.stroke();
   }
 
-  // Скрипка и смычок во время игры на скрипке
   if (state.playingViolin) {
     const bowSwing = Math.sin(performance.now() * 0.022) * 10;
     ctx.save();
@@ -1430,7 +1520,7 @@ function drawArkashaHero() {
 
   ctx.restore();
 
-  ctx.font = '900 22px system-ui, sans-serif';
+  ctx.font = '900 20px system-ui, sans-serif';
   ctx.textAlign = 'center';
   for (const pop of state.popups) {
     ctx.globalAlpha = Math.max(0, Math.min(1, pop.life / 0.8));
