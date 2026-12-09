@@ -288,7 +288,7 @@ canvas{
   <div class="hud">
     <div class="hud-left">
       <div class="hearts" id="hearts">❤️❤️❤️</div>
-      <div class="pill lvl">Ур. <span id="lvlVal">1/3</span></div>
+      <div class="pill lvl">Ур. <span id="lvlVal">1/4</span></div>
       <div class="pill">⏱ <span id="timerVal">292</span></div>
       <div class="pill notes">♪ <span id="notesVal">0 / 20</span></div>
     </div>
@@ -310,7 +310,7 @@ canvas{
   </div>
 
   <div class="overlay cover-mode show" id="overlay">
-    <div class="cover-badge" id="ovBadge">Музыкальное приключение • 3 уровня</div>
+    <div class="cover-badge" id="ovBadge">Музыкальное приключение • 4 уровня</div>
     <h1 class="cover-title">АРКАША</h1>
     <div class="cover-sub" id="ovSub">ПРИКЛЮЧЕНИЕ</div>
     <p class="cover-quest" id="ovDesc">
@@ -320,6 +320,7 @@ canvas{
       <button class="lvl-btn active" data-lvl="1">Уровень 1</button>
       <button class="lvl-btn" data-lvl="2">Уровень 2</button>
       <button class="lvl-btn" data-lvl="3">Уровень 3</button>
+      <button class="lvl-btn" data-lvl="4">Уровень 4</button>
     </div>
     <button class="primary-btn" id="ovBtn">Начать приключение</button>
     <button class="secondary-btn" id="ovExtraBtn" style="display:none">Сыграть мелодию ещё раз</button>
@@ -327,6 +328,7 @@ canvas{
 </div>
 
 <script>
+const TOTAL_LEVELS = 4;
 const HERO_PHOTO_CANDIDATES = [
   './85344828-310F-4175-AB43-D2FBC4763072.png',
   './4A5796F3-AB22-4D89-A3C0-51FAF7408C54.png',
@@ -716,6 +718,63 @@ const LEVELS = {
       { x: 2440, y: GROUND_Y - 96, w: 54, h: 96, vx: -80, minX: 2280, maxX: 2590, kind: 'arkashaRifle', hp: 2, fireCooldown: 1.2 },
       { x: 3200, y: GROUND_Y - 96, w: 54, h: 96, vx: -85, minX: 3020, maxX: 3420, kind: 'arkashaRifle', hp: 3, fireCooldown: 1.1 }
     ]
+  },
+  4: {
+    name: 'Уровень 4 • Заоблачный хребет',
+    worldW: 3800,
+    timeLimit: 230,
+    skyTop: '#281458',
+    skyMid: '#5e35b1',
+    groundSegments: [
+      { x: 0, w: 520 },
+      { x: 655, w: 580 },
+      { x: 1385, w: 620 },
+      { x: 2150, w: 640 },
+      { x: 2935, w: 865 }
+    ],
+    blocks: [
+      { x: 355, y: 292, w: 46, h: 46, type: 'noteBlock', hasNote: true },
+      { x: 401, y: 292, w: 46, h: 46, type: 'stone', hasNote: true },
+      { x: 447, y: 292, w: 46, h: 46, type: 'noteBlock', hasNote: true },
+      { x: 910, y: 285, w: 46, h: 46, type: 'stone', hasNote: false },
+      { x: 956, y: 285, w: 46, h: 46, type: 'noteBlock', hasNote: true },
+      { x: 1640, y: 280, w: 46, h: 46, type: 'noteBlock', hasNote: true },
+      { x: 1686, y: 280, w: 46, h: 46, type: 'stone', hasNote: false },
+      { x: 1732, y: 280, w: 46, h: 46, type: 'noteBlock', hasNote: true },
+      { x: 2390, y: 280, w: 46, h: 46, type: 'stone', hasNote: true },
+      { x: 2436, y: 280, w: 46, h: 46, type: 'noteBlock', hasNote: true },
+      { x: 3160, y: 280, w: 46, h: 46, type: 'noteBlock', hasNote: false }
+    ],
+    barriers: [
+      { x: 1135, y: GROUND_Y - 84, w: 28, h: 84, reqNotes: 5, label: '5 ♪' },
+      { x: 2685, y: GROUND_Y - 84, w: 28, h: 84, reqNotes: 9, label: '9 ♪' }
+    ],
+    stumps: [
+      { x: 760, y: GROUND_Y - 46, w: 52, h: 46 },
+      { x: 1510, y: GROUND_Y - 46, w: 52, h: 46 },
+      { x: 2260, y: GROUND_Y - 46, w: 52, h: 46 },
+      { x: 3040, y: GROUND_Y - 46, w: 52, h: 46 }
+    ],
+    notes: [
+      { x: 295, y: 340, r: 18, style: 'treble' },
+      { x: 585, y: 295, r: 18, style: 'eighthPair' },
+      { x: 855, y: 255, r: 18, style: 'quarter' },
+      { x: 1295, y: 265, r: 18, style: 'sixteenth' },
+      { x: 1585, y: 250, r: 18, style: 'half' },
+      { x: 2075, y: 265, r: 18, style: 'eighthSingle' },
+      { x: 2530, y: 245, r: 18, style: 'treble' },
+      { x: 2865, y: 265, r: 18, style: 'eighthPair' },
+      { x: 3280, y: 345, r: 18, style: 'quarter' },
+      { x: 3330, y: 345, r: 18, style: 'sixteenth' }
+    ],
+    enemies: [
+      { x: 430, y: GROUND_Y - 96, w: 54, h: 96, vx: -75, minX: 280, maxX: 485, kind: 'arkashaRifle', hp: 2, fireCooldown: 1.15 },
+      { x: 1015, y: GROUND_Y - 34, w: 42, h: 34, vx: -125, minX: 840, maxX: 1110, kind: 'crab', hp: 1 },
+      { x: 1790, y: GROUND_Y - 96, w: 54, h: 96, vx: -80, minX: 1560, maxX: 1960, kind: 'arkashaRifle', hp: 2, fireCooldown: 1.2 },
+      { x: 2330, y: GROUND_Y - 34, w: 42, h: 34, vx: -130, minX: 2190, maxX: 2640, kind: 'crab', hp: 1 },
+      { x: 2540, y: GROUND_Y - 96, w: 54, h: 96, vx: -75, minX: 2320, maxX: 2650, kind: 'arkashaRifle', hp: 2, fireCooldown: 1.25 },
+      { x: 3380, y: GROUND_Y - 96, w: 54, h: 96, vx: -90, minX: 3120, maxX: 3600, kind: 'arkashaRifle', hp: 3, fireCooldown: 1.0 }
+    ]
   }
 };
 
@@ -732,10 +791,11 @@ const trees = [
   { x: 1350, scale: 0.9, pink: true },
   { x: 1720, scale: 1.0, pink: false },
   { x: 2560, scale: 1.05, pink: true },
-  { x: 3080, scale: 0.95, pink: false }
+  { x: 3080, scale: 0.95, pink: false },
+  { x: 3520, scale: 1.0, pink: true }
 ];
 
-const bushes = [345, 1060, 1660, 2320, 2740, 3150];
+const bushes = [345, 1060, 1660, 2320, 2740, 3150, 3460];
 
 function buildLevelEntities(lvlNum) {
   const cfg = LEVELS[lvlNum] || LEVELS[1];
@@ -955,7 +1015,7 @@ function syncLevelPickerUI() {
 
 function updateHud() {
   heartsEl.textContent = '❤️'.repeat(Math.max(0, state.lives)) || '🖤';
-  lvlEl.textContent = `${currentLevel}/3`;
+  lvlEl.textContent = `${currentLevel}/${TOTAL_LEVELS}`;
   timerEl.textContent = String(Math.max(0, Math.ceil(state.timeLeft)));
   notesEl.textContent = `${state.notes} / ${totalNotesInLevel}`;
 }
@@ -1004,7 +1064,7 @@ function startLevel(lvlNum, startPlaying = true) {
     overlay.classList.remove('show');
   } else {
     overlay.className = 'overlay cover-mode show';
-    ovBadge.textContent = 'Музыкальное приключение • 3 уровня';
+    ovBadge.textContent = `Музыкальное приключение • ${TOTAL_LEVELS} уровня`;
     ovSub.textContent = cfg.name.toUpperCase();
     ovDesc.textContent = 'Пройди препятствия и собери все ноты, чтобы Аркаша смог сыграть на скрипке!';
     ovBtn.textContent = 'Начать приключение';
@@ -1019,7 +1079,7 @@ function openLevelPauseMenu() {
   overlay.className = 'overlay modal-mode show';
   ovBadge.textContent = 'Пауза и выбор уровня';
   ovSub.textContent = LEVELS[currentLevel].name.toUpperCase();
-  ovDesc.textContent = 'Выбери уровень (1, 2 или 3) или нажми «Продолжить»:';
+  ovDesc.textContent = `Выбери уровень (1..${TOTAL_LEVELS}) или нажми «Продолжить»:`;
   levelPicker.style.display = 'flex';
   ovBtn.textContent = 'Продолжить';
   ovExtraBtn.style.display = 'none';
@@ -1070,7 +1130,7 @@ function handlePrimaryOverlayAction() {
     levelPicker.style.display = 'none';
     overlay.classList.remove('show');
   } else if (state.screen === 'levelComplete') {
-    if (currentLevel < 3) {
+    if (currentLevel < TOTAL_LEVELS) {
       startLevel(currentLevel + 1, true);
     } else {
       startLevel(1, true);
@@ -1103,7 +1163,7 @@ function showFinishScreen() {
   levelPicker.style.display = 'flex';
   syncLevelPickerUI();
 
-  if (currentLevel < 3) {
+  if (currentLevel < TOTAL_LEVELS) {
     state.screen = 'levelComplete';
     ovBadge.textContent = `${LEVELS[currentLevel].name} пройден!`;
     ovSub.textContent = 'СЛЕДУЮЩИЙ ЭТАП';
@@ -1112,10 +1172,10 @@ function showFinishScreen() {
     ovExtraBtn.style.display = 'inline-block';
   } else {
     state.screen = 'finish';
-    ovBadge.textContent = 'Все 3 уровня пройдены!';
+    ovBadge.textContent = `Все ${TOTAL_LEVELS} уровня пройдены!`;
     ovSub.textContent = 'СКРИПИЧНЫЙ ФИНАЛ';
     ovDesc.textContent = `Финал пройден! Собрано нот на уровне: ${state.notes} из ${totalNotesInLevel}. Аркаша играет на скрипке!`;
-    ovBtn.textContent = 'Сыграть уровень 3 ещё раз';
+    ovBtn.textContent = `Сыграть уровень ${TOTAL_LEVELS} ещё раз`;
     ovExtraBtn.style.display = 'inline-block';
   }
 }
@@ -1533,7 +1593,7 @@ function drawBackground(nowSec) {
   const sky = ctx.createLinearGradient(0, 0, 0, GROUND_Y);
   sky.addColorStop(0, cfg.skyTop);
   sky.addColorStop(0.65, cfg.skyMid);
-  sky.addColorStop(1, '#c5f3ff');
+  sky.addColorStop(1, currentLevel === 4 ? '#b39ddb' : '#c5f3ff');
   ctx.fillStyle = sky;
   ctx.fillRect(0, 0, W, GROUND_Y);
 
@@ -1559,7 +1619,7 @@ function drawBackground(nowSec) {
     ctx.fill();
   }
 
-  ctx.fillStyle = currentLevel === 3 ? '#3949ab' : '#4ba3e3';
+  ctx.fillStyle = currentLevel === 4 ? '#4527a0' : (currentLevel === 3 ? '#3949ab' : '#4ba3e3');
   for (let i = 0; i < 9; i++) {
     const mx = i * 420 - (state.camX * 0.4) % 420;
     ctx.beginPath();
