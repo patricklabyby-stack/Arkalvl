@@ -41,7 +41,6 @@ canvas{
   display:block;
 }
 
-/* Верхний HUD */
 .hud{
   position:absolute;
   top:10px;
@@ -101,7 +100,6 @@ canvas{
 }
 .icon-btn:active{transform:scale(.94)}
 
-/* Экранные кнопки управления */
 .pad{
   position:absolute;
   left:14px;
@@ -164,7 +162,6 @@ canvas{
 #btnAtk{width:46px;height:46px;font-size:18px;margin-bottom:4px}
 #btnJump{width:64px;height:64px;font-size:13px;letter-spacing:.5px}
 
-/* Обложка при входе и оверлеи */
 .overlay{
   position:absolute;
   inset:0;
@@ -228,12 +225,6 @@ canvas{
   color:#ffffff;
   text-shadow:0 2px 6px rgba(0,0,0,.65);
 }
-.cover-art{
-  width:116px;
-  height:116px;
-  margin-bottom:14px;
-  filter:drop-shadow(0 8px 16px rgba(0,0,0,.45));
-}
 .primary-btn{
   border:2px solid #fff3c4;
   border-radius:16px;
@@ -287,20 +278,10 @@ canvas{
     <button class="act-btn" id="btnJump" title="Прыжок">JUMP</button>
   </div>
 
-  <!-- Обложка при входе в игру -->
   <div class="overlay cover-mode show" id="overlay">
     <div class="cover-badge">Музыкальное приключение</div>
     <h1 class="cover-title">АРКАША</h1>
     <div class="cover-sub">ПРИКЛЮЧЕНИЕ</div>
-    <svg class="cover-art" viewBox="0 0 140 140" xmlns="http://www.w3.org/2000/svg">
-      <!-- Скрипка и смычок на обложке -->
-      <ellipse cx="78" cy="76" rx="28" ry="20" transform="rotate(-28 78 76)" fill="#c66b27" stroke="#4d2409" stroke-width="3"/>
-      <ellipse cx="64" cy="83" rx="19" ry="15" transform="rotate(-28 64 83)" fill="#d97b32" stroke="#4d2409" stroke-width="3"/>
-      <rect x="28" y="88" width="42" height="7" rx="3" transform="rotate(-28 28 88)" fill="#5c2d0e" stroke="#2d1405" stroke-width="2"/>
-      <line x1="22" y1="54" x2="116" y2="104" stroke="#f5deb3" stroke-width="3" stroke-linecap="round"/>
-      <text x="102" y="42" font-size="24" fill="#ffd54f">♪</text>
-      <text x="20" y="46" font-size="20" fill="#fff59d">♫</text>
-    </svg>
     <p class="cover-quest" id="ovDesc">
       Пройди препятствия и собери все ноты, чтобы Аркаша смог сыграть на скрипке!
     </p>
@@ -330,32 +311,93 @@ const ovDesc = document.getElementById('ovDesc');
 const ovBtn = document.getElementById('ovBtn');
 const ovExtraBtn = document.getElementById('ovExtraBtn');
 
-let customFaceImg = null;
+// Вырезаем персонажа целиком (лицо + волосы + худи + перчатки + кроссовки) от фона гор и травы
+let heroFullSprite = null;
+function cutOutArkashaFromPhoto(rawImg) {
+  const cw = rawImg.naturalWidth;
+  const ch = rawImg.naturalHeight;
+
+  const sx = Math.floor(cw * 0.30);
+  const sy = Math.floor(ch * 0.15);
+  const sw = Math.floor(cw * 0.40);
+  const sh = Math.floor(ch * 0.72);
+
+  const off = document.createElement('canvas');
+  off.width = sw;
+  off.height = sh;
+  const octx = off.getContext('2d', { willReadFrequently: true });
+  octx.drawImage(rawImg, sx, sy, sw, sh, 0, 0, sw, sh);
+
+  const imgData = octx.getImageData(0, 0, sw, sh);
+  const d = imgData.data;
+
+  // Цвет неба/гор в левом верхнем углу вырезки
+  const skyR = d[0], skyG = d[1], skyB = d[2];
+
+  // Защищаем лицо, русые волосы и белые перчатки/кроссовки
+  const isProtected = (r, g, b) => {
+    const isSkinOrHair = r > g + 10 && r > 75 && g > 40;
+    const isWhiteShoeOrGlove = r > 195 && g > 195 && b > 195;
+    return isSkinOrHair || isWhiteShoeOrGlove;
+  };
+
+  const isBgPixel = (idx) => {
+    const r = d[idx], g = d[idx + 1], b = d[idx + 2];
+    if (isProtected(r, g, b)) return false;
+
+    // Ярко-зелёная трава снизу
+    const isGreenGrass = g > r + 18 && g > b + 20 && g > 95;
+    // Голубые горы и небо
+    const isBlueMountainOrSky = b > r + 24 && b > 110;
+    const closeToCorner = Math.hypot(r - skyR, g - skyG, b - skyB) < 68;
+
+    return isGreenGrass || isBlueMountainOrSky || closeToCorner;
+  };
+
+  const visited = new Uint8Array(sw * sh);
+  const queue = [];
+  for (let x = 0; x < sw; x++) {
+    queue.push(x);
+    queue.push((sh - 1) * sw + x);
+  }
+  for (let y = 0; y < sh; y++) {
+    queue.push(y * sw);
+    queue.push(y * sw + (sw - 1));
+  }
+
+  while (queue.length) {
+    const p = queue.pop();
+    if (visited[p]) continue;
+    visited[p] = 1;
+    const idx = p * 4;
+    if (isBgPixel(idx)) {
+      d[idx + 3] = 0;
+      const x = p % sw;
+      const y = (p - x) / sw;
+      if (x > 0) queue.push(p - 1);
+      if (x < sw - 1) queue.push(p + 1);
+      if (y > 0) queue.push(p - sw);
+      if (y < sh - 1) queue.push(p + sw);
+    }
+  }
+
+  octx.putImageData(imgData, 0, 0);
+  const result = new Image();
+  result.src = off.toDataURL('image/png');
+  heroFullSprite = result;
+}
+
 function loadCustomHeroSprite(idx = 0) {
   if (idx >= HERO_PHOTO_CANDIDATES.length) return;
   const img = new Image();
   img.crossOrigin = 'anonymous';
-  img.onload = () => {
-    const cw = img.naturalWidth;
-    const ch = img.naturalHeight;
-    const sx = Math.floor(cw * 0.34);
-    const sy = Math.floor(ch * 0.16);
-    const sw = Math.floor(cw * 0.32);
-    const sh = Math.floor(ch * 0.30);
-    const off = document.createElement('canvas');
-    off.width = sw;
-    off.height = sh;
-    const octx = off.getContext('2d');
-    octx.drawImage(img, sx, sy, sw, sh, 0, 0, sw, sh);
-    customFaceImg = new Image();
-    customFaceImg.src = off.toDataURL('image/png');
-  };
+  img.onload = () => cutOutArkashaFromPhoto(img);
   img.onerror = () => loadCustomHeroSprite(idx + 1);
   img.src = HERO_PHOTO_CANDIDATES[idx] + '?v=' + Date.now();
 }
 loadCustomHeroSprite();
 
-// Звуки и скрипичная мелодия через Web Audio API
+// Звуки и скрипичная мелодия
 let audioCtx = null;
 function getAudio() {
   if (!audioCtx) {
@@ -382,7 +424,6 @@ function beep(freq, dur, type = 'sine', vol = 0.12) {
   osc.stop(now + dur);
 }
 
-// Звук отдельной собранной ноты
 const NOTE_SCALE = [261.63, 293.66, 329.63, 349.23, 392.00, 440.00, 493.88, 523.25, 587.33, 659.25, 698.46, 783.99];
 function playNoteSound(index) {
   const ac = getAudio();
@@ -421,7 +462,6 @@ function playNoteSound(index) {
   osc.stop(now + 0.35);
 }
 
-// Мелодия на скрипке в финале (количество звуков зависит от собранных нот)
 function playViolinMelody(notesCollected, totalNotes) {
   const ac = getAudio();
   if (!ac) return;
@@ -455,7 +495,6 @@ function playViolinMelody(notesCollected, totalNotes) {
   }
 }
 
-// Мир приключения
 const WORLD_W = 3200;
 
 const groundSegments = [
@@ -466,27 +505,27 @@ const groundSegments = [
 ];
 
 const blocks = [
-  { x: 430, y: 274, w: 46, h: 46, type: 'stone', hasNote: false },
-  { x: 476, y: 274, w: 46, h: 46, type: 'noteBlock', hasNote: true },
-  { x: 522, y: 274, w: 46, h: 46, type: 'stone', hasNote: false },
-  { x: 568, y: 274, w: 46, h: 46, type: 'noteBlock', hasNote: true },
-  { x: 614, y: 274, w: 46, h: 46, type: 'stone', hasNote: false },
-  { x: 522, y: 184, w: 46, h: 46, type: 'noteBlock', hasNote: true },
+  { x: 430, y: 292, w: 46, h: 46, type: 'stone', hasNote: false },
+  { x: 476, y: 292, w: 46, h: 46, type: 'noteBlock', hasNote: true },
+  { x: 522, y: 292, w: 46, h: 46, type: 'stone', hasNote: false },
+  { x: 568, y: 292, w: 46, h: 46, type: 'noteBlock', hasNote: true },
+  { x: 614, y: 292, w: 46, h: 46, type: 'stone', hasNote: false },
+  { x: 522, y: 204, w: 46, h: 46, type: 'noteBlock', hasNote: true },
 
-  { x: 1120, y: 274, w: 46, h: 46, type: 'noteBlock', hasNote: true },
-  { x: 1166, y: 274, w: 46, h: 46, type: 'stone', hasNote: false },
-  { x: 1212, y: 274, w: 46, h: 46, type: 'noteBlock', hasNote: true },
+  { x: 1120, y: 292, w: 46, h: 46, type: 'noteBlock', hasNote: true },
+  { x: 1166, y: 292, w: 46, h: 46, type: 'stone', hasNote: false },
+  { x: 1212, y: 292, w: 46, h: 46, type: 'noteBlock', hasNote: true },
 
-  { x: 1860, y: 260, w: 46, h: 46, type: 'stone', hasNote: false },
-  { x: 1906, y: 260, w: 46, h: 46, type: 'noteBlock', hasNote: true },
-  { x: 1952, y: 260, w: 46, h: 46, type: 'noteBlock', hasNote: true },
-  { x: 1998, y: 260, w: 46, h: 46, type: 'stone', hasNote: false },
-  { x: 1929, y: 170, w: 46, h: 46, type: 'noteBlock', hasNote: true }
+  { x: 1860, y: 282, w: 46, h: 46, type: 'stone', hasNote: false },
+  { x: 1906, y: 282, w: 46, h: 46, type: 'noteBlock', hasNote: true },
+  { x: 1952, y: 282, w: 46, h: 46, type: 'noteBlock', hasNote: true },
+  { x: 1998, y: 282, w: 46, h: 46, type: 'stone', hasNote: false },
+  { x: 1929, y: 196, w: 46, h: 46, type: 'noteBlock', hasNote: true }
 ];
 
 const stumps = [
-  { x: 960, y: GROUND_Y - 56, w: 54, h: 56 },
-  { x: 2150, y: GROUND_Y - 56, w: 54, h: 56 }
+  { x: 960, y: GROUND_Y - 46, w: 52, h: 46 },
+  { x: 2150, y: GROUND_Y - 46, w: 52, h: 46 }
 ];
 
 const trees = [
@@ -500,20 +539,22 @@ const trees = [
 
 const bushes = [345, 1060, 1660, 2320, 2740];
 
+const NOTE_STYLES = ['eighthPair', 'eighthSingle', 'quarter', 'sixteenth', 'treble', 'half'];
+
 function createInitialNotes() {
   return [
-    { x: 375, y: 315, r: 17, taken: false, kind: '♪' },
-    { x: 418, y: 315, r: 17, taken: false, kind: '♫' },
-    { x: 461, y: 315, r: 17, taken: false, kind: '♪' },
-    { x: 850, y: 225, r: 17, taken: false, kind: '♫' },
-    { x: 894, y: 225, r: 17, taken: false, kind: '♪' },
-    { x: 938, y: 225, r: 17, taken: false, kind: '♫' },
-    { x: 1460, y: 255, r: 17, taken: false, kind: '♪' },
-    { x: 1504, y: 255, r: 17, taken: false, kind: '♫' },
-    { x: 2270, y: 255, r: 17, taken: false, kind: '♪' },
-    { x: 2314, y: 255, r: 17, taken: false, kind: '♫' },
-    { x: 2820, y: 350, r: 17, taken: false, kind: '♪' },
-    { x: 2865, y: 350, r: 17, taken: false, kind: '♫' }
+    { x: 375, y: 340, r: 18, taken: false, style: 'eighthPair' },
+    { x: 420, y: 340, r: 18, taken: false, style: 'eighthSingle' },
+    { x: 465, y: 340, r: 18, taken: false, style: 'quarter' },
+    { x: 850, y: 250, r: 18, taken: false, style: 'treble' },
+    { x: 894, y: 250, r: 18, taken: false, style: 'eighthPair' },
+    { x: 938, y: 250, r: 18, taken: false, style: 'sixteenth' },
+    { x: 1460, y: 280, r: 18, taken: false, style: 'half' },
+    { x: 1504, y: 280, r: 18, taken: false, style: 'eighthSingle' },
+    { x: 2270, y: 280, r: 18, taken: false, style: 'treble' },
+    { x: 2314, y: 280, r: 18, taken: false, style: 'eighthPair' },
+    { x: 2820, y: 365, r: 18, taken: false, style: 'quarter' },
+    { x: 2865, y: 365, r: 18, taken: false, style: 'sixteenth' }
   ];
 }
 
@@ -529,7 +570,7 @@ function createInitialEnemies() {
 }
 
 let state = {
-  screen: 'cover', // cover | play | pause | finish | gameover
+  screen: 'cover',
   lives: 3,
   notes: 0,
   timeLeft: 292,
@@ -540,9 +581,9 @@ let state = {
   violinTimer: 0,
   player: {
     x: 210,
-    y: GROUND_Y - 88,
-    w: 48,
-    h: 88,
+    y: GROUND_Y - 96,
+    w: 54,
+    h: 96,
     vx: 0,
     vy: 0,
     facing: 1,
@@ -573,9 +614,9 @@ function resetRun(startPlaying = true) {
     violinTimer: 0,
     player: {
       x: 210,
-      y: GROUND_Y - 88,
-      w: 48,
-      h: 88,
+      y: GROUND_Y - 96,
+      w: 54,
+      h: 96,
       vx: 0,
       vy: 0,
       facing: 1,
@@ -747,7 +788,7 @@ function hurtPlayer() {
   if (state.lives <= 0) {
     showGameOverScreen('Закончились сердца.');
   } else {
-    state.player.vy = -340;
+    state.player.vy = -360;
   }
 }
 
@@ -757,6 +798,11 @@ function collectNote(x, y, symbol = '♪') {
   playNoteSound(idx);
   state.popups.push({ x, y, text: symbol, life: 0.8 });
   updateHud();
+}
+
+function isOverAnyGround(px, pw) {
+  const center = px + pw * 0.5;
+  return groundSegments.some((seg) => center >= seg.x + 6 && center <= seg.x + seg.w - 6);
 }
 
 function update(dt) {
@@ -784,7 +830,7 @@ function update(dt) {
   if (p.atkCooldown > 0) p.atkCooldown = Math.max(0, p.atkCooldown - dt);
 
   p.ducking = input.down && p.onGround;
-  const moveSpeed = p.ducking ? 120 : 255;
+  const moveSpeed = p.ducking ? 130 : 265;
 
   p.vx = 0;
   if (input.left) {
@@ -797,7 +843,7 @@ function update(dt) {
   }
 
   if (input.jumpPressed && p.onGround) {
-    p.vy = -560;
+    p.vy = -675;
     p.onGround = false;
     beep(420, 0.12, 'square', 0.08);
   }
@@ -816,12 +862,30 @@ function update(dt) {
   }
   input.atkPressed = false;
 
-  p.vy += 1380 * dt;
-  const prevBottom = p.y + p.h;
-  p.x += p.vx * dt;
-  p.y += p.vy * dt;
+  p.vy += 1450 * dt;
 
+  // Горизонтальное движение и твёрдые боковые столкновения с коробками и пеньками
+  const prevX = p.x;
+  p.x += p.vx * dt;
   p.x = Math.max(20, Math.min(WORLD_W - p.w - 20, p.x));
+
+  const solids = [...blocks, ...stumps];
+  for (const box of solids) {
+    const overlapY = p.y + p.h - 6 > box.y && p.y + 6 < box.y + box.h;
+    if (!overlapY) continue;
+    if (p.x + p.w > box.x && p.x < box.x + box.w) {
+      if (prevX + p.w <= box.x + 8) {
+        p.x = box.x - p.w;
+      } else if (prevX >= box.x + box.w - 8) {
+        p.x = box.x + box.w;
+      }
+    }
+  }
+
+  // Вертикальное движение и столкновения сверху / снизу
+  const prevY = p.y;
+  const prevBottom = prevY + p.h;
+  p.y += p.vy * dt;
 
   if (Math.abs(p.vx) > 10 && p.onGround) {
     p.walkPhase += dt * 12;
@@ -832,16 +896,16 @@ function update(dt) {
   p.onGround = false;
 
   for (const b of blocks) {
-    const overlapX = p.x + p.w > b.x + 4 && p.x < b.x + b.w - 4;
+    const overlapX = p.x + p.w - 4 > b.x && p.x + 4 < b.x + b.w;
     if (!overlapX) continue;
 
-    if (p.vy >= 0 && prevBottom <= b.y + 12 && p.y + p.h >= b.y) {
+    if (p.vy >= 0 && prevBottom <= b.y + 14 && p.y + p.h >= b.y) {
       p.y = b.y - p.h;
       p.vy = 0;
       p.onGround = true;
-    } else if (p.vy < 0 && p.y <= b.y + b.h && p.y + p.h > b.y + b.h) {
+    } else if (p.vy < 0 && prevY >= b.y + b.h - 14 && p.y <= b.y + b.h) {
       p.y = b.y + b.h;
-      p.vy = 40;
+      p.vy = 50;
       if (b.hasNote) {
         b.hasNote = false;
         collectNote(b.x + b.w / 2, b.y - 12, '♪');
@@ -852,7 +916,7 @@ function update(dt) {
   }
 
   for (const s of stumps) {
-    const overlapX = p.x + p.w > s.x + 4 && p.x < s.x + s.w - 4;
+    const overlapX = p.x + p.w - 4 > s.x && p.x + 4 < s.x + s.w;
     if (overlapX && p.vy >= 0 && prevBottom <= s.y + 14 && p.y + p.h >= s.y) {
       p.y = s.y - p.h;
       p.vy = 0;
@@ -860,23 +924,22 @@ function update(dt) {
     }
   }
 
-  if (p.y + p.h >= GROUND_Y) {
-    const overGround = groundSegments.some(
-      (seg) => p.x + p.w * 0.7 > seg.x && p.x + p.w * 0.3 < seg.x + seg.w
-    );
-    if (overGround && p.vy >= 0) {
+  // Земля только в сегментах земли (в пропастях земли нет — падаем в воду!)
+  if (p.vy >= 0 && prevBottom <= GROUND_Y + 14 && p.y + p.h >= GROUND_Y) {
+    if (isOverAnyGround(p.x, p.w)) {
       p.y = GROUND_Y - p.h;
       p.vy = 0;
       p.onGround = true;
     }
   }
 
-  if (p.y > H + 40) {
+  // Падение в пропасть с водой
+  if (p.y > H + 10) {
     hurtPlayer();
     if (state.screen === 'play') {
       const safeSeg = groundSegments.find((seg) => seg.x + seg.w > p.x) || groundSegments[0];
-      p.x = Math.max(safeSeg.x + 24, Math.min(safeSeg.x + safeSeg.w - 70, p.x));
-      p.y = GROUND_Y - 170;
+      p.x = Math.max(safeSeg.x + 30, Math.min(safeSeg.x + safeSeg.w - 80, p.x));
+      p.y = GROUND_Y - 190;
       p.vy = -120;
     }
   }
@@ -885,9 +948,9 @@ function update(dt) {
     if (n.taken) continue;
     const dx = (p.x + p.w / 2) - n.x;
     const dy = (p.y + p.h / 2) - n.y;
-    if (Math.hypot(dx, dy) < n.r + 28) {
+    if (Math.hypot(dx, dy) < n.r + 30) {
       n.taken = true;
-      collectNote(n.x, n.y, n.kind);
+      collectNote(n.x, n.y, '♪');
     }
   }
 
@@ -924,10 +987,10 @@ function update(dt) {
     const hitX = p.x + p.w - 6 > en.x && p.x + 6 < en.x + en.w;
     const hitY = p.y + p.h > en.y && p.y < en.y + en.h;
     if (hitX && hitY) {
-      const stomping = p.vy > 0 && prevBottom <= en.y + 14;
+      const stomping = p.vy > 0 && prevBottom <= en.y + 16;
       if (stomping) {
         en.alive = false;
-        p.vy = -420;
+        p.vy = -450;
         beep(480, 0.1, 'triangle', 0.1);
       } else {
         hurtPlayer();
@@ -941,7 +1004,6 @@ function update(dt) {
     if (state.popups[i].life <= 0) state.popups.splice(i, 1);
   }
 
-  // Сцена со скрипкой на финише
   if (p.x >= WORLD_W - 140) {
     showFinishScreen();
   }
@@ -1080,11 +1142,7 @@ function drawBlocksAndStumps() {
       ctx.strokeStyle = '#b26a00';
       ctx.lineWidth = 2.5;
       ctx.strokeRect(x + 1, b.y + 1, b.w - 2, b.h - 2);
-      ctx.fillStyle = '#5d2f00';
-      ctx.font = '900 22px system-ui, sans-serif';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText('♪', x + b.w / 2, b.y + b.h / 2 + 1);
+      drawMusicNoteGlyph(x + b.w / 2, b.y + b.h / 2 + 6, 'eighthSingle', 0.65);
     } else {
       ctx.fillStyle = '#9c785c';
       ctx.fillRect(x, b.y, b.w, b.h);
@@ -1101,6 +1159,111 @@ function drawBlocksAndStumps() {
   }
 }
 
+// Настоящие нотные знаки (как на картинке с нотами)
+function drawMusicNoteGlyph(cx, cy, style, scale = 1) {
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.scale(scale, scale);
+  ctx.fillStyle = '#111318';
+  ctx.strokeStyle = '#111318';
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+
+  if (style === 'eighthPair') {
+    ctx.beginPath();
+    ctx.ellipse(-9, 8, 6.5, 4.8, -0.3, 0, Math.PI * 2);
+    ctx.ellipse(9, 5, 6.5, 4.8, -0.3, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.lineWidth = 3.2;
+    ctx.beginPath();
+    ctx.moveTo(-3.2, 7);
+    ctx.lineTo(-3.2, -14);
+    ctx.lineTo(14.8, -17);
+    ctx.lineTo(14.8, 4);
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.moveTo(-3.2, -14);
+    ctx.lineTo(14.8, -17);
+    ctx.lineTo(14.8, -10);
+    ctx.lineTo(-3.2, -7);
+    ctx.closePath();
+    ctx.fill();
+  } else if (style === 'eighthSingle') {
+    ctx.beginPath();
+    ctx.ellipse(-2, 9, 6.8, 5, -0.3, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.lineWidth = 3.4;
+    ctx.beginPath();
+    ctx.moveTo(4.2, 8);
+    ctx.lineTo(4.2, -16);
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.moveTo(4.2, -16);
+    ctx.quadraticCurveTo(15, -10, 12, -1);
+    ctx.quadraticCurveTo(10, -8, 4.2, -9);
+    ctx.closePath();
+    ctx.fill();
+  } else if (style === 'sixteenth') {
+    ctx.beginPath();
+    ctx.ellipse(-2, 10, 6.5, 4.8, -0.3, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.lineWidth = 3.2;
+    ctx.beginPath();
+    ctx.moveTo(4, 9);
+    ctx.lineTo(4, -17);
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.moveTo(4, -17);
+    ctx.quadraticCurveTo(15, -11, 12, -3);
+    ctx.quadraticCurveTo(10, -9, 4, -11);
+    ctx.moveTo(4, -8);
+    ctx.quadraticCurveTo(15, -2, 12, 6);
+    ctx.quadraticCurveTo(10, 0, 4, -2);
+    ctx.fill();
+  } else if (style === 'half') {
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.ellipse(-2, 9, 7.2, 5.2, -0.3, 0, Math.PI * 2);
+    ctx.stroke();
+
+    ctx.lineWidth = 3.4;
+    ctx.beginPath();
+    ctx.moveTo(4.6, 8);
+    ctx.lineTo(4.6, -16);
+    ctx.stroke();
+  } else if (style === 'treble') {
+    ctx.lineWidth = 2.6;
+    ctx.beginPath();
+    ctx.moveTo(1, 15);
+    ctx.lineTo(2, -18);
+    ctx.quadraticCurveTo(9, -14, 7, -6);
+    ctx.quadraticCurveTo(5, 2, -6, 4);
+    ctx.quadraticCurveTo(-11, 5, -9, -1);
+    ctx.quadraticCurveTo(-7, -7, 2, -6);
+    ctx.quadraticCurveTo(11, -5, 10, 5);
+    ctx.quadraticCurveTo(9, 13, 1, 15);
+    ctx.stroke();
+  } else {
+    ctx.beginPath();
+    ctx.ellipse(-2, 9, 6.8, 5, -0.3, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.lineWidth = 3.4;
+    ctx.beginPath();
+    ctx.moveTo(4.2, 8);
+    ctx.lineTo(4.2, -16);
+    ctx.stroke();
+  }
+
+  ctx.restore();
+}
+
 function drawNotesAndEnemies() {
   const pulse = Math.sin(performance.now() * 0.008) * 3;
   for (const n of state.worldNotes) {
@@ -1108,24 +1271,12 @@ function drawNotesAndEnemies() {
     const x = n.x - state.camX;
     const y = n.y + pulse * 0.5;
 
-    ctx.fillStyle = 'rgba(255, 224, 130, 0.35)';
+    ctx.fillStyle = 'rgba(255,255,255,0.72)';
     ctx.beginPath();
-    ctx.arc(x, y, n.r + 4, 0, Math.PI * 2);
+    ctx.arc(x, y, n.r + 3, 0, Math.PI * 2);
     ctx.fill();
 
-    ctx.fillStyle = '#ffd54f';
-    ctx.beginPath();
-    ctx.arc(x, y, n.r, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.strokeStyle = '#e65100';
-    ctx.lineWidth = 2.5;
-    ctx.stroke();
-
-    ctx.fillStyle = '#4e2600';
-    ctx.font = '900 18px system-ui, sans-serif';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText(n.kind, x, y + 1);
+    drawMusicNoteGlyph(x, y, n.style, 0.95);
   }
 
   for (const en of state.enemies) {
@@ -1167,7 +1318,6 @@ function drawNotesAndEnemies() {
     ctx.stroke();
   }
 
-  // Сцена со скрипкой и пюпитром на финише
   const fx = WORLD_W - 105 - state.camX;
   ctx.fillStyle = '#8d5524';
   ctx.fillRect(fx + 14, GROUND_Y - 58, 6, 58);
@@ -1190,72 +1340,69 @@ function drawArkashaHero() {
 
   const px = p.x + p.w / 2 - state.camX;
   const py = p.y + p.h;
-  const stride = Math.sin(p.walkPhase) * 7;
+  const bob = Math.abs(Math.sin(p.walkPhase)) * 4;
 
   ctx.save();
-  ctx.translate(px, py);
+  ctx.translate(px, py - bob);
   ctx.scale(p.facing, p.ducking ? 0.78 : 1);
 
-  ctx.fillStyle = 'rgba(0,0,0,0.22)';
+  // Тень на земле
+  ctx.fillStyle = 'rgba(0,0,0,0.25)';
   ctx.beginPath();
-  ctx.ellipse(0, 0, 26, 6, 0, 0, Math.PI * 2);
+  ctx.ellipse(0, bob, 28, 6, 0, 0, Math.PI * 2);
   ctx.fill();
 
-  ctx.strokeStyle = '#111';
-  ctx.lineWidth = 2.5;
-  ctx.fillStyle = '#1b1d22';
+  // Копия персонажа с 3-й картинки (реальное фото без фона)
+  if (heroFullSprite && heroFullSprite.complete && heroFullSprite.naturalWidth > 0) {
+    const drawH = 104;
+    const ratio = heroFullSprite.naturalWidth / heroFullSprite.naturalHeight;
+    const drawW = drawH * ratio;
+    ctx.drawImage(heroFullSprite, -drawW / 2, -drawH, drawW, drawH);
+  } else {
+    // Резервный силуэт с лицом/худи/перчатками/кроссовками до загрузки картинки
+    ctx.strokeStyle = '#111';
+    ctx.lineWidth = 2.5;
+    ctx.fillStyle = '#1b1d22';
+    ctx.beginPath();
+    ctx.roundRect(-16, -28, 12, 20, 4);
+    ctx.roundRect(4, -28, 12, 20, 4);
+    ctx.fill();
+    ctx.stroke();
 
-  ctx.beginPath();
-  ctx.roundRect(-16, -28 + stride * 0.4, 12, 20, 4);
-  ctx.fill();
-  ctx.stroke();
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath();
+    ctx.roundRect(-19, -11, 17, 11, 5);
+    ctx.roundRect(2, -11, 17, 11, 5);
+    ctx.fill();
+    ctx.stroke();
 
-  ctx.beginPath();
-  ctx.roundRect(4, -28 - stride * 0.4, 12, 20, 4);
-  ctx.fill();
-  ctx.stroke();
+    ctx.fillStyle = '#1e2026';
+    ctx.beginPath();
+    ctx.roundRect(-18, -56, 36, 32, 9);
+    ctx.fill();
+    ctx.stroke();
 
-  ctx.fillStyle = '#ffffff';
-  ctx.beginPath();
-  ctx.roundRect(-19, -11 + stride * 0.4, 17, 11, 5);
-  ctx.fill();
-  ctx.stroke();
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath();
+    ctx.arc(-23, -33, 8.5, 0, Math.PI * 2);
+    ctx.arc(23, -33, 8.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
 
-  ctx.beginPath();
-  ctx.roundRect(2, -11 - stride * 0.4, 17, 11, 5);
-  ctx.fill();
-  ctx.stroke();
+    ctx.fillStyle = '#f2be9b';
+    ctx.beginPath();
+    ctx.arc(0, -76, 23, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
 
-  ctx.fillStyle = '#1e2026';
-  ctx.beginPath();
-  ctx.roundRect(-18, -56, 36, 32, 9);
-  ctx.fill();
-  ctx.stroke();
+    ctx.fillStyle = '#755132';
+    ctx.beginPath();
+    ctx.arc(0, -88, 18, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+  }
 
-  ctx.strokeStyle = '#484c56';
-  ctx.lineWidth = 2.2;
-  ctx.beginPath();
-  ctx.moveTo(-7, -43);
-  ctx.quadraticCurveTo(2, -39, 11, -48);
-  ctx.stroke();
-
-  ctx.strokeStyle = '#111';
-  ctx.lineWidth = 2.5;
-  ctx.fillStyle = '#1e2026';
-  ctx.beginPath();
-  ctx.roundRect(-27, -53, 12, 18, 5);
-  ctx.roundRect(15, -53, 12, 18, 5);
-  ctx.fill();
-  ctx.stroke();
-
-  ctx.fillStyle = '#ffffff';
-  ctx.beginPath();
-  ctx.arc(-23, -33, 8.5, 0, Math.PI * 2);
-  ctx.arc(23, -33, 8.5, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.stroke();
-
-  // Если Аркаша играет на скрипке — рисуем скрипку и смычок в руках
+  // Скрипка и смычок во время игры на скрипке
   if (state.playingViolin) {
     const bowSwing = Math.sin(performance.now() * 0.022) * 10;
     ctx.save();
@@ -1281,52 +1428,9 @@ function drawArkashaHero() {
     ctx.stroke();
   }
 
-  // Голова с лицом Аркаши
-  if (customFaceImg && customFaceImg.complete && customFaceImg.naturalWidth > 0) {
-    ctx.save();
-    ctx.beginPath();
-    ctx.arc(0, -76, 25, 0, Math.PI * 2);
-    ctx.clip();
-    ctx.drawImage(customFaceImg, -27, -104, 54, 56);
-    ctx.restore();
-    ctx.strokeStyle = '#111';
-    ctx.lineWidth = 2.2;
-    ctx.beginPath();
-    ctx.arc(0, -76, 25, 0, Math.PI * 2);
-    ctx.stroke();
-  } else {
-    ctx.fillStyle = '#f2be9b';
-    ctx.beginPath();
-    ctx.arc(0, -75, 21, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
-
-    ctx.fillStyle = '#24170e';
-    ctx.beginPath();
-    ctx.arc(-7, -77, 2.4, 0, Math.PI * 2);
-    ctx.arc(7, -77, 2.4, 0, Math.PI * 2);
-    ctx.fill();
-
-    ctx.strokeStyle = '#7a3e35';
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.arc(0, -71, 8, 0.15 * Math.PI, 0.85 * Math.PI);
-    ctx.stroke();
-
-    ctx.fillStyle = '#755132';
-    ctx.strokeStyle = '#3d2816';
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.arc(-14, -84, 11, 0, Math.PI * 2);
-    ctx.arc(14, -84, 11, 0, Math.PI * 2);
-    ctx.arc(0, -90, 15, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
-  }
-
   ctx.restore();
 
-  ctx.font = '900 20px system-ui, sans-serif';
+  ctx.font = '900 22px system-ui, sans-serif';
   ctx.textAlign = 'center';
   for (const pop of state.popups) {
     ctx.globalAlpha = Math.max(0, Math.min(1, pop.life / 0.8));
