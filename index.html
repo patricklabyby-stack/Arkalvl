@@ -300,7 +300,7 @@ canvas{
   <div class="hud">
     <div class="hud-left">
       <div class="hearts" id="hearts">❤️❤️❤️</div>
-      <div class="pill lvl">Ур. <span id="lvlVal">1/4</span></div>
+      <div class="pill lvl">Ур. <span id="lvlVal">1/5</span></div>
       <div class="pill">⏱ <span id="timerVal">292</span></div>
       <div class="pill notes">♪ <span id="notesVal">0 / 20</span></div>
     </div>
@@ -322,7 +322,7 @@ canvas{
   </div>
 
   <div class="overlay cover-mode show" id="overlay">
-    <div class="cover-badge" id="ovBadge">Музыкальное приключение • 4 уровня</div>
+    <div class="cover-badge" id="ovBadge">Музыкальное приключение • 5 уровней</div>
     <h1 class="cover-title">АРКАША</h1>
     <div class="cover-sub" id="ovSub">ПРИКЛЮЧЕНИЕ</div>
     <p class="cover-quest" id="ovDesc">
@@ -333,6 +333,7 @@ canvas{
       <button class="lvl-btn" data-lvl="2">Уровень 2</button>
       <button class="lvl-btn" data-lvl="3">Уровень 3</button>
       <button class="lvl-btn" data-lvl="4">Уровень 4</button>
+      <button class="lvl-btn" data-lvl="5">Уровень 5</button>
     </div>
     <button class="primary-btn" id="ovBtn">Начать приключение</button>
     <button class="secondary-btn" id="ovExtraBtn" style="display:none">Сыграть мелодию ещё раз</button>
@@ -340,7 +341,7 @@ canvas{
 </div>
 
 <script>
-const TOTAL_LEVELS = 4;
+const TOTAL_LEVELS = 5;
 const HERO_PHOTO_CANDIDATES = [
   './85344828-310F-4175-AB43-D2FBC4763072.png',
   './4A5796F3-AB22-4D89-A3C0-51FAF7408C54.png',
@@ -787,6 +788,66 @@ const LEVELS = {
       { x: 2540, y: GROUND_Y - 96, w: 54, h: 96, vx: -75, minX: 2320, maxX: 2650, kind: 'arkashaRifle', hp: 2, fireCooldown: 1.25 },
       { x: 3380, y: GROUND_Y - 96, w: 54, h: 96, vx: -90, minX: 3120, maxX: 3600, kind: 'arkashaRifle', hp: 3, fireCooldown: 1.0 }
     ]
+  },
+  5: {
+    name: 'Уровень 5 • Пик бури',
+    worldW: 4000,
+    timeLimit: 205,
+    skyTop: '#160b2e',
+    skyMid: '#880e4f',
+    groundSegments: [
+      { x: 0, w: 490 },
+      { x: 645, w: 540 },
+      { x: 1350, w: 570 },
+      { x: 2095, w: 580 },
+      { x: 2855, w: 1145 }
+    ],
+    blocks: [
+      { x: 330, y: 290, w: 46, h: 46, type: 'noteBlock', hasNote: true },
+      { x: 376, y: 290, w: 46, h: 46, type: 'stone', hasNote: false },
+      { x: 422, y: 290, w: 46, h: 46, type: 'noteBlock', hasNote: true },
+      { x: 890, y: 282, w: 46, h: 46, type: 'stone', hasNote: true },
+      { x: 936, y: 282, w: 46, h: 46, type: 'noteBlock', hasNote: true },
+      { x: 1580, y: 278, w: 46, h: 46, type: 'noteBlock', hasNote: true },
+      { x: 1626, y: 278, w: 46, h: 46, type: 'stone', hasNote: false },
+      { x: 1672, y: 278, w: 46, h: 46, type: 'noteBlock', hasNote: true },
+      { x: 2330, y: 278, w: 46, h: 46, type: 'noteBlock', hasNote: true },
+      { x: 2376, y: 278, w: 46, h: 46, type: 'stone', hasNote: true },
+      { x: 3120, y: 278, w: 46, h: 46, type: 'noteBlock', hasNote: true },
+      { x: 3166, y: 278, w: 46, h: 46, type: 'stone', hasNote: false }
+    ],
+    barriers: [
+      { x: 1095, y: GROUND_Y - 84, w: 28, h: 84, reqNotes: 6, label: '6 ♪' },
+      { x: 2595, y: GROUND_Y - 84, w: 28, h: 84, reqNotes: 11, label: '11 ♪' }
+    ],
+    stumps: [
+      { x: 745, y: GROUND_Y - 46, w: 52, h: 46 },
+      { x: 1465, y: GROUND_Y - 46, w: 52, h: 46 },
+      { x: 2210, y: GROUND_Y - 46, w: 52, h: 46 },
+      { x: 2980, y: GROUND_Y - 46, w: 52, h: 46 },
+      { x: 3360, y: GROUND_Y - 46, w: 52, h: 46 }
+    ],
+    notes: [
+      { x: 285, y: 340, r: 18, style: 'treble' },
+      { x: 565, y: 285, r: 18, style: 'eighthPair' },
+      { x: 830, y: 245, r: 18, style: 'quarter' },
+      { x: 1265, y: 255, r: 18, style: 'sixteenth' },
+      { x: 1525, y: 240, r: 18, style: 'half' },
+      { x: 2010, y: 255, r: 18, style: 'eighthSingle' },
+      { x: 2475, y: 240, r: 18, style: 'treble' },
+      { x: 2770, y: 255, r: 18, style: 'eighthPair' },
+      { x: 3250, y: 340, r: 18, style: 'quarter' },
+      { x: 3520, y: 340, r: 18, style: 'sixteenth' }
+    ],
+    enemies: [
+      { x: 410, y: GROUND_Y - 96, w: 54, h: 96, vx: -85, minX: 265, maxX: 465, kind: 'arkashaRifle', hp: 3, fireCooldown: 1.0 },
+      { x: 985, y: GROUND_Y - 34, w: 42, h: 34, vx: -145, minX: 820, maxX: 1075, kind: 'crab', hp: 1 },
+      { x: 1740, y: GROUND_Y - 96, w: 54, h: 96, vx: -90, minX: 1530, maxX: 1895, kind: 'arkashaRifle', hp: 3, fireCooldown: 1.05 },
+      { x: 2290, y: GROUND_Y - 34, w: 42, h: 34, vx: -155, minX: 2170, maxX: 2575, kind: 'crab', hp: 1 },
+      { x: 2510, y: GROUND_Y - 96, w: 54, h: 96, vx: -90, minX: 2280, maxX: 2580, kind: 'arkashaRifle', hp: 3, fireCooldown: 0.95 },
+      { x: 3240, y: GROUND_Y - 34, w: 42, h: 34, vx: -160, minX: 3040, maxX: 3480, kind: 'crab', hp: 1 },
+      { x: 3580, y: GROUND_Y - 96, w: 54, h: 96, vx: -95, minX: 3430, maxX: 3820, kind: 'arkashaRifle', hp: 4, fireCooldown: 0.85 }
+    ]
   }
 };
 
@@ -804,10 +865,11 @@ const trees = [
   { x: 1720, scale: 1.0, pink: false },
   { x: 2560, scale: 1.05, pink: true },
   { x: 3080, scale: 0.95, pink: false },
-  { x: 3520, scale: 1.0, pink: true }
+  { x: 3520, scale: 1.0, pink: true },
+  { x: 3760, scale: 0.95, pink: false }
 ];
 
-const bushes = [345, 1060, 1660, 2320, 2740, 3150, 3460];
+const bushes = [345, 1060, 1660, 2320, 2740, 3150, 3460, 3710];
 
 function buildLevelEntities(lvlNum) {
   const cfg = LEVELS[lvlNum] || LEVELS[1];
@@ -1076,7 +1138,7 @@ function startLevel(lvlNum, startPlaying = true) {
     overlay.classList.remove('show');
   } else {
     overlay.className = 'overlay cover-mode show';
-    ovBadge.textContent = `Музыкальное приключение • ${TOTAL_LEVELS} уровня`;
+    ovBadge.textContent = `Музыкальное приключение • ${TOTAL_LEVELS} уровней`;
     ovSub.textContent = cfg.name.toUpperCase();
     ovDesc.textContent = 'Пройди препятствия и собери все ноты, чтобы Аркаша смог сыграть на скрипке!';
     ovBtn.textContent = 'Начать приключение';
@@ -1184,7 +1246,7 @@ function showFinishScreen() {
     ovExtraBtn.style.display = 'inline-block';
   } else {
     state.screen = 'finish';
-    ovBadge.textContent = `Все ${TOTAL_LEVELS} уровня пройдены!`;
+    ovBadge.textContent = `Все ${TOTAL_LEVELS} уровней пройдены!`;
     ovSub.textContent = 'СКРИПИЧНЫЙ ФИНАЛ';
     ovDesc.textContent = `Финал пройден! Собрано нот на уровне: ${state.notes} из ${totalNotesInLevel}. Аркаша играет на скрипке!`;
     ovBtn.textContent = `Сыграть уровень ${TOTAL_LEVELS} ещё раз`;
@@ -1313,7 +1375,7 @@ function fireEnemyRifle(en) {
 
   const muzzleX = pivotX + Math.cos(worldAngle) * barrelLen;
   const muzzleY = pivotY + Math.sin(worldAngle) * barrelLen;
-  const speed = 380;
+  const speed = currentLevel === 5 ? 430 : 380;
 
   state.enemyProjectiles.push({
     x: muzzleX,
@@ -1527,7 +1589,7 @@ function update(dt) {
     const dy = pCenterY - enCenterY;
     const dist = Math.hypot(dx, dy);
 
-    if (en.kind === 'arkashaRifle' && dist < 500) {
+    if (en.kind === 'arkashaRifle' && dist < 530) {
       en.facing = dx >= 0 ? 1 : -1;
       const rawPitch = Math.atan2(dy, Math.abs(dx));
       const targetAim = Math.max(-0.72, Math.min(0.72, rawPitch));
@@ -1605,7 +1667,7 @@ function drawBackground(nowSec) {
   const sky = ctx.createLinearGradient(0, 0, 0, GROUND_Y);
   sky.addColorStop(0, cfg.skyTop);
   sky.addColorStop(0.65, cfg.skyMid);
-  sky.addColorStop(1, currentLevel === 4 ? '#b39ddb' : '#c5f3ff');
+  sky.addColorStop(1, currentLevel === 5 ? '#f48fb1' : (currentLevel === 4 ? '#b39ddb' : '#c5f3ff'));
   ctx.fillStyle = sky;
   ctx.fillRect(0, 0, W, GROUND_Y);
 
@@ -1631,7 +1693,7 @@ function drawBackground(nowSec) {
     ctx.fill();
   }
 
-  ctx.fillStyle = currentLevel === 4 ? '#4527a0' : (currentLevel === 3 ? '#3949ab' : '#4ba3e3');
+  ctx.fillStyle = currentLevel === 5 ? '#4a148c' : (currentLevel === 4 ? '#4527a0' : (currentLevel === 3 ? '#3949ab' : '#4ba3e3'));
   for (let i = 0; i < 9; i++) {
     const mx = i * 420 - (state.camX * 0.4) % 420;
     ctx.beginPath();
